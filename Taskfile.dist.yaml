@@ -1,0 +1,112 @@
+version: '3'
+
+# Root Taskfile for the host-testable protocol crates (crates/sds, crates/obd).
+# The firmware crate is a separate cargo workspace (cross-compiled to
+# riscv32imc-unknown-none-elf) and lives behind the `fw:` namespace.
+
+includes:
+  fw:
+    taskfile: firmware/Taskfile.dist.yaml
+    dir: firmware
+
+vars:
+  PROFILE: '{{ .PROFILE | default "debug" }}'
+  PROFILE_FLAG: '{{ if eq .PROFILE "release" }}--release{{ end }}'
+
+tasks:
+  default:
+    cmds:
+      - task --list --sort=none
+    silent: true
+
+  build:
+    desc: Build the protocol crates (PROFILE=debug|release)
+    preconditions:
+      - sh: command -v cargo
+        msg: "cargo not found — install Rust from https://rustup.rs/"
+    cmds:
+      - cargo build --workspace --all-targets {{.PROFILE_FLAG}}
+
+  test:
+    desc: Run host tests for the protocol crates (sds, obd)
+    preconditions:
+      - sh: command -v cargo
+        msg: "cargo not found — install Rust from https://rustup.rs/"
+    cmds:
+      - cargo test --workspace {{.CLI_ARGS}}
+
+  fmt:
+    desc: Format the protocol crates and the firmware crate
+    aliases: [format]
+    preconditions:
+      - sh: command -v cargo
+        msg: "cargo not found — install Rust from https://rustup.rs/"
+    cmds:
+      - cargo fmt --all
+      - task: fw:fmt
+
+  lint:
+    desc: Clippy on the protocol crates (warnings are errors)
+    preconditions:
+      - sh: command -v cargo-clippy
+        msg: "clippy not found — rustup component add clippy"
+    cmds:
+      - cargo clippy --workspace --all-targets -- -D warnings
+
+  lint:fix:
+    desc: Clippy with auto-fix on the protocol crates
+    aliases: [fix]
+    preconditions:
+      - sh: command -v cargo-clippy
+        msg: "clippy not found — rustup component add clippy"
+    cmds:
+      - cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged
+
+  check:
+    desc: "Static checks on the protocol crates: fmt check + clippy (firmware: fw:check)"
+    cmds:
+      - cargo fmt --all --check
+      - task: lint
+
+  docs:
+    desc: Build rustdoc for the protocol crates
+    cmds:
+      - cargo doc --workspace --no-deps
+
+  docs:open:
+    desc: Build rustdoc and open it in a browser
+    cmds:
+      - cargo doc --workspace --no-deps --open
+
+  case:render:
+    desc: Render the enclosure STLs (base + lid)
+    dir: case
+    preconditions:
+      - sh: command -v openscad
+        msg: "openscad not found — install from https://openscad.org/downloads.html"
+    sources: ['gateway_case.scad']
+    generates: ['base.stl', 'lid.stl']
+    cmds:
+      - openscad -D 'part="base"' -o base.stl gateway_case.scad
+      - openscad -D 'part="lid"'  -o lid.stl  gateway_case.scad
+
+  case:clean:
+    desc: Remove rendered enclosure STLs
+    dir: case
+    cmds:
+      - rm -f base.stl lid.stl
+
+  clean:
+    desc: Remove all build output (host, firmware, enclosure)
+    cmds:
+      - cargo clean
+      - task: fw:clean
+      - task: case:clean
+
+  ci:
+    desc: Everything a CI run should gate on
+    cmds:
+      - task: check
+      - task: test
+      - task: fw:check
+      - task: fw:build
