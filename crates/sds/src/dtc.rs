@@ -115,7 +115,10 @@ mod tests {
 
     #[test]
     fn display_p0113() {
-        let d = Dtc { code: 0x0113, status: 0 };
+        let d = Dtc {
+            code: 0x0113,
+            status: 0,
+        };
         let (letter, digits) = d.display();
         assert_eq!(letter, 'P');
         assert_eq!(digits, [0, 1, 1, 3]);

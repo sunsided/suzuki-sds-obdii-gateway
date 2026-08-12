@@ -11,7 +11,7 @@ use esp_hal::Async;
 use portable_atomic::Ordering;
 use sds::services::{RequestBuf, Requests};
 use sds::timing;
-use sds::{Decoder, Session, SessionEvent, SessionState, SdsLayout, SensorSnapshot};
+use sds::{Decoder, SdsLayout, SensorSnapshot, Session, SessionEvent, SessionState};
 
 use crate::state::{Dir, SharedState};
 

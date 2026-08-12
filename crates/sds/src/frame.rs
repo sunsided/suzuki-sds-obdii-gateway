@@ -210,10 +210,7 @@ impl Decoder {
                 Ok(None)
             }
             DecodeState::Checksum => {
-                let mut sum = self
-                    .fmt
-                    .wrapping_add(self.target)
-                    .wrapping_add(self.source);
+                let mut sum = self.fmt.wrapping_add(self.target).wrapping_add(self.source);
                 if self.fmt & 0x3F == 0 {
                     sum = sum.wrapping_add(self.len as u8);
                 }
@@ -295,7 +292,10 @@ mod tests {
         }
         impl Vec {
             pub fn new() -> Self {
-                Self { buf: [0; 255], len: 0 }
+                Self {
+                    buf: [0; 255],
+                    len: 0,
+                }
             }
             pub fn extend(&mut self, s: &[u8]) {
                 self.buf[self.len..self.len + s.len()].copy_from_slice(s);

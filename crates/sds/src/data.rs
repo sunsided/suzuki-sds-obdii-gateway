@@ -54,7 +54,11 @@ pub struct Scale {
 }
 
 impl Scale {
-    pub const IDENTITY: Scale = Scale { mul: 1, add: 0, div: 1 };
+    pub const IDENTITY: Scale = Scale {
+        mul: 1,
+        add: 0,
+        div: 1,
+    };
 
     fn apply(self, raw: i32) -> i32 {
         (raw * self.mul + self.add) / self.div
@@ -120,31 +124,59 @@ impl SdsLayout {
         }),
         tps_pct: Some(FieldSpec {
             raw: Raw::U8 { offset: 18 },
-            scale: Scale { mul: 100, add: -5500, div: 200 },
+            scale: Scale {
+                mul: 100,
+                add: -5500,
+                div: 200,
+            },
         }),
         iap_kpa: Some(FieldSpec {
             raw: Raw::U8 { offset: 19 },
-            scale: Scale { mul: 4, add: 0, div: 3 },
+            scale: Scale {
+                mul: 4,
+                add: 0,
+                div: 3,
+            },
         }),
         ect_c: Some(FieldSpec {
             raw: Raw::U8 { offset: 21 },
-            scale: Scale { mul: 10, add: -480, div: 16 },
+            scale: Scale {
+                mul: 10,
+                add: -480,
+                div: 16,
+            },
         }),
         iat_c: Some(FieldSpec {
             raw: Raw::U8 { offset: 22 },
-            scale: Scale { mul: 10, add: -480, div: 16 },
+            scale: Scale {
+                mul: 10,
+                add: -480,
+                div: 16,
+            },
         }),
         baro_kpa: Some(FieldSpec {
             raw: Raw::U8 { offset: 23 },
-            scale: Scale { mul: 4, add: 0, div: 3 },
+            scale: Scale {
+                mul: 4,
+                add: 0,
+                div: 3,
+            },
         }),
         batt_mv: Some(FieldSpec {
             raw: Raw::U8 { offset: 24 },
-            scale: Scale { mul: 20_000, add: 0, div: 255 },
+            scale: Scale {
+                mul: 20_000,
+                add: 0,
+                div: 255,
+            },
         }),
         speed_kmh: Some(FieldSpec {
             raw: Raw::U8 { offset: 26 },
-            scale: Scale { mul: 2, add: 0, div: 1 },
+            scale: Scale {
+                mul: 2,
+                add: 0,
+                div: 1,
+            },
         }),
         gear: Some(FieldSpec {
             raw: Raw::U8 { offset: 27 },
@@ -176,7 +208,10 @@ impl SensorSnapshot {
     /// Decode from the data area of a positive LID 0x08 response
     /// (payload minus the leading `61 08`).
     pub fn decode(layout: &SdsLayout, data: &[u8]) -> Self {
-        let mut s = SensorSnapshot { valid: true, ..Default::default() };
+        let mut s = SensorSnapshot {
+            valid: true,
+            ..Default::default()
+        };
         let clamp_u8 = |v: i32| v.clamp(0, 255) as u8;
         let clamp_u16 = |v: i32| v.clamp(0, 65_535) as u16;
         if let Some(v) = layout.rpm.and_then(|f| f.decode(data)) {
@@ -258,16 +293,24 @@ mod tests {
     fn ect_formula_spot_values() {
         // raw 48 → 0 °C, raw 208 → 100 °C per the a/1.6 - 30 formula.
         let f = SdsLayout::DL650A_L7.ect_c.unwrap();
-        assert_eq!(f.decode(&{
-            let mut d = [0u8; 30];
-            d[21] = 48;
-            d
-        }).unwrap(), 0);
-        assert_eq!(f.decode(&{
-            let mut d = [0u8; 30];
-            d[21] = 208;
-            d
-        }).unwrap(), 100);
+        assert_eq!(
+            f.decode(&{
+                let mut d = [0u8; 30];
+                d[21] = 48;
+                d
+            })
+            .unwrap(),
+            0
+        );
+        assert_eq!(
+            f.decode(&{
+                let mut d = [0u8; 30];
+                d[21] = 208;
+                d
+            })
+            .unwrap(),
+            100
+        );
     }
 
     #[test]

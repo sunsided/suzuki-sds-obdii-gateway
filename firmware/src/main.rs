@@ -82,9 +82,8 @@ async fn main(spawner: Spawner) {
     spawner.spawn(tasks::obd_server::obd_server(twai, &STATE).unwrap());
 
     // ── Wi-Fi console ──────────────────────────────────────────────────
-    let ap_config = WifiConfig::AccessPoint(
-        AccessPointConfig::default().with_ssid(config::console::SSID),
-    );
+    let ap_config =
+        WifiConfig::AccessPoint(AccessPointConfig::default().with_ssid(config::console::SSID));
     let (_controller, interfaces) = esp_radio::wifi::new(
         peripherals.WIFI,
         ControllerConfig::default().with_initial_config(ap_config),

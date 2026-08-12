@@ -37,10 +37,16 @@ pub struct PidData {
 
 impl PidData {
     fn one(a: u8) -> Self {
-        Self { buf: [a, 0, 0, 0], len: 1 }
+        Self {
+            buf: [a, 0, 0, 0],
+            len: 1,
+        }
     }
     fn two(a: u8, b: u8) -> Self {
-        Self { buf: [a, b, 0, 0], len: 2 }
+        Self {
+            buf: [a, b, 0, 0],
+            len: 2,
+        }
     }
     fn four(bytes: [u8; 4]) -> Self {
         Self { buf: bytes, len: 4 }
@@ -98,7 +104,9 @@ pub fn encode(pid: u8, snap: &SensorSnapshot, mil_on: bool, dtc_count: u8) -> Op
         0x0F => Some(PidData::one(temp_byte(snap.iat_c))),
         0x11 => {
             // Throttle: percent → A * 100/255.
-            Some(PidData::one(((snap.tps_pct as u32 * 255) / 100).min(255) as u8))
+            Some(PidData::one(
+                ((snap.tps_pct as u32 * 255) / 100).min(255) as u8
+            ))
         }
         0x1C => Some(PidData::one(OBD_STANDARD)),
         0x33 => Some(PidData::one(snap.baro_kpa)),

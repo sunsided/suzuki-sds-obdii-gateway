@@ -26,7 +26,7 @@ pub mod services;
 pub mod session;
 pub mod timing;
 
-pub use data::{SensorSnapshot, SdsLayout};
+pub use data::{SdsLayout, SensorSnapshot};
 pub use frame::{Decoder, Frame, FrameError, HeaderMode, MAX_FRAME};
 pub use session::{Session, SessionEvent, SessionState};
 

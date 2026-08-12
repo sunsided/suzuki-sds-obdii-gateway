@@ -70,7 +70,11 @@ pub fn parse_flow_control(frame: &[u8]) -> Option<FlowControl> {
         0xF1..=0xF9 => 1, // 100–900 µs → round up to 1 ms
         _ => 0x7F,        // reserved → be conservative
     };
-    Some(FlowControl { flag, block_size, st_min_ms })
+    Some(FlowControl {
+        flag,
+        block_size,
+        st_min_ms,
+    })
 }
 
 /// One 8-byte, padded CAN data payload.
@@ -99,7 +103,12 @@ impl Tx {
         }
         let mut buf = [0u8; MAX_TP_PAYLOAD];
         buf[..payload.len()].copy_from_slice(payload);
-        Some(Tx { buf, len: payload.len(), sent: 0, seq: 1 })
+        Some(Tx {
+            buf,
+            len: payload.len(),
+            sent: 0,
+            seq: 1,
+        })
     }
 
     pub fn is_multi_frame(&self) -> bool {

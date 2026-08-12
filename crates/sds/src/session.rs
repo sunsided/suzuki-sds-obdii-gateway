@@ -20,8 +20,8 @@
 
 use crate::frame::Frame;
 use crate::services::{
-    nrc, POSITIVE_OFFSET, SID_NEGATIVE_RESPONSE, SID_READ_DATA_BY_LOCAL_ID,
-    SID_READ_DTC_BY_STATUS, SID_START_COMMUNICATION,
+    nrc, POSITIVE_OFFSET, SID_NEGATIVE_RESPONSE, SID_READ_DATA_BY_LOCAL_ID, SID_READ_DTC_BY_STATUS,
+    SID_START_COMMUNICATION,
 };
 use crate::{ECU_ADDR, TESTER_ADDR};
 
@@ -118,18 +118,26 @@ impl Session {
             let code = payload.get(2).copied().unwrap_or(0);
             return match code {
                 nrc::BUSY_REPEAT_REQUEST | nrc::ROUTINE_NOT_COMPLETE => SessionEvent::Busy,
-                _ => SessionEvent::Rejected { sid: req_sid, nrc: code },
+                _ => SessionEvent::Rejected {
+                    sid: req_sid,
+                    nrc: code,
+                },
             };
         }
 
         if sid == SID_START_COMMUNICATION + POSITIVE_OFFSET {
             self.state = SessionState::Connected;
-            return SessionEvent::Connected { key_bytes: &payload[1..] };
+            return SessionEvent::Connected {
+                key_bytes: &payload[1..],
+            };
         }
 
         if sid == SID_READ_DATA_BY_LOCAL_ID + POSITIVE_OFFSET {
             if let Some(&lid) = payload.get(1) {
-                return SessionEvent::SensorData { lid, data: &payload[2..] };
+                return SessionEvent::SensorData {
+                    lid,
+                    data: &payload[2..],
+                };
             }
         }
 
@@ -137,7 +145,10 @@ impl Session {
             return SessionEvent::DtcData { payload };
         }
 
-        SessionEvent::OtherPositive { sid, payload: &payload[1..] }
+        SessionEvent::OtherPositive {
+            sid,
+            payload: &payload[1..],
+        }
     }
 }
 
@@ -147,7 +158,11 @@ mod tests {
     use crate::frame::Frame;
 
     fn frame<'a>(target: u8, source: u8, payload: &'a [u8]) -> Frame<'a> {
-        Frame { target, source, payload }
+        Frame {
+            target,
+            source,
+            payload,
+        }
     }
 
     #[test]
@@ -193,7 +208,13 @@ mod tests {
         let busy = frame(TESTER_ADDR, ECU_ADDR, &[0x7F, 0x21, 0x21]);
         assert_eq!(s.on_frame(&busy), SessionEvent::Busy);
         let rej = frame(TESTER_ADDR, ECU_ADDR, &[0x7F, 0x21, 0x11]);
-        assert_eq!(s.on_frame(&rej), SessionEvent::Rejected { sid: 0x21, nrc: 0x11 });
+        assert_eq!(
+            s.on_frame(&rej),
+            SessionEvent::Rejected {
+                sid: 0x21,
+                nrc: 0x11
+            }
+        );
     }
 
     #[test]

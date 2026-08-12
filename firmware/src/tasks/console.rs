@@ -84,7 +84,10 @@ pub async fn http_server(stack: Stack<'static>, state: &'static SharedState) {
         socket.set_timeout(Some(Duration::from_secs(10)));
 
         if socket
-            .accept(IpListenEndpoint { addr: None, port: cfg::PORT })
+            .accept(IpListenEndpoint {
+                addr: None,
+                port: cfg::PORT,
+            })
             .await
             .is_err()
         {
@@ -133,11 +136,10 @@ fn request_path(head: &[u8]) -> Option<&str> {
 
 type TcpError = embassy_net::tcp::Error;
 
-async fn write_head(
-    socket: &mut TcpSocket<'_>,
-    content_type: &str,
-) -> Result<(), TcpError> {
-    socket.write_all(b"HTTP/1.0 200 OK\r\nContent-Type: ").await?;
+async fn write_head(socket: &mut TcpSocket<'_>, content_type: &str) -> Result<(), TcpError> {
+    socket
+        .write_all(b"HTTP/1.0 200 OK\r\nContent-Type: ")
+        .await?;
     socket.write_all(content_type.as_bytes()).await?;
     socket.write_all(b"\r\nConnection: close\r\n\r\n").await
 }
@@ -204,7 +206,9 @@ async fn serve_log(
         line.clear();
         {
             let log = state.frame_log.lock().await;
-            let Some(e) = log.iter().nth(idx) else { continue };
+            let Some(e) = log.iter().nth(idx) else {
+                continue;
+            };
             let dir = if e.dir == Dir::Tx { "TX" } else { "RX" };
             let _ = write!(line, "{:>10} {} ", e.at_ms, dir);
             for b in &e.data[..(e.len as usize).min(64)] {

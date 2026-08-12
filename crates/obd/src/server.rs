@@ -40,7 +40,10 @@ pub struct Response {
 
 impl Response {
     fn new() -> Self {
-        Self { buf: [0; MAX_TP_PAYLOAD], len: 0 }
+        Self {
+            buf: [0; MAX_TP_PAYLOAD],
+            len: 0,
+        }
     }
     fn push(&mut self, b: u8) {
         self.buf[self.len] = b;
@@ -187,7 +190,10 @@ mod tests {
     fn dtcs(codes: &[u16]) -> DtcList {
         let mut l = DtcList::default();
         for &c in codes {
-            l.dtcs[l.count] = Some(Dtc { code: c, status: 0xE0 });
+            l.dtcs[l.count] = Some(Dtc {
+                code: c,
+                status: 0xE0,
+            });
             l.count += 1;
         }
         l
@@ -205,7 +211,14 @@ mod tests {
         let s = snapshot();
         let d = dtcs(&[]);
         let vin = *DEFAULT_VIN;
-        let r = respond(handle(&[0x01, 0x0C], &Inputs { snapshot: &s, dtcs: &d, vin: &vin }));
+        let r = respond(handle(
+            &[0x01, 0x0C],
+            &Inputs {
+                snapshot: &s,
+                dtcs: &d,
+                vin: &vin,
+            },
+        ));
         // 3000 rpm * 4 = 12000 = 0x2EE0.
         assert_eq!(r.as_slice(), &[0x41, 0x0C, 0x2E, 0xE0]);
     }
@@ -215,9 +228,16 @@ mod tests {
         let s = SensorSnapshot::default(); // valid = false
         let d = dtcs(&[]);
         let vin = *DEFAULT_VIN;
-        let inputs = Inputs { snapshot: &s, dtcs: &d, vin: &vin };
+        let inputs = Inputs {
+            snapshot: &s,
+            dtcs: &d,
+            vin: &vin,
+        };
         assert!(matches!(handle(&[0x01, 0x0C], &inputs), Outcome::Silence));
-        assert!(matches!(handle(&[0x01, 0x00], &inputs), Outcome::Respond(_)));
+        assert!(matches!(
+            handle(&[0x01, 0x00], &inputs),
+            Outcome::Respond(_)
+        ));
     }
 
     #[test]
@@ -225,7 +245,14 @@ mod tests {
         let s = snapshot();
         let d = dtcs(&[0x0113, 0x0201]);
         let vin = *DEFAULT_VIN;
-        let r = respond(handle(&[0x03], &Inputs { snapshot: &s, dtcs: &d, vin: &vin }));
+        let r = respond(handle(
+            &[0x03],
+            &Inputs {
+                snapshot: &s,
+                dtcs: &d,
+                vin: &vin,
+            },
+        ));
         assert_eq!(r.as_slice(), &[0x43, 0x02, 0x01, 0x13, 0x02, 0x01]);
     }
 
@@ -234,7 +261,14 @@ mod tests {
         let s = snapshot();
         let d = dtcs(&[0x0113]);
         let vin = *DEFAULT_VIN;
-        let r = respond(handle(&[0x01, 0x01], &Inputs { snapshot: &s, dtcs: &d, vin: &vin }));
+        let r = respond(handle(
+            &[0x01, 0x01],
+            &Inputs {
+                snapshot: &s,
+                dtcs: &d,
+                vin: &vin,
+            },
+        ));
         assert_eq!(r.as_slice()[0..3], [0x41, 0x01, 0x81]);
     }
 
@@ -243,7 +277,14 @@ mod tests {
         let s = snapshot();
         let d = dtcs(&[0x0113]);
         let vin = *DEFAULT_VIN;
-        match handle(&[0x04], &Inputs { snapshot: &s, dtcs: &d, vin: &vin }) {
+        match handle(
+            &[0x04],
+            &Inputs {
+                snapshot: &s,
+                dtcs: &d,
+                vin: &vin,
+            },
+        ) {
             Outcome::ClearDtcs(r) => assert_eq!(r.as_slice(), &[0x44]),
             _ => panic!("expected ClearDtcs"),
         }
@@ -254,7 +295,14 @@ mod tests {
         let s = snapshot();
         let d = dtcs(&[]);
         let vin = *b"JS1C7331100123456";
-        let r = respond(handle(&[0x09, 0x02], &Inputs { snapshot: &s, dtcs: &d, vin: &vin }));
+        let r = respond(handle(
+            &[0x09, 0x02],
+            &Inputs {
+                snapshot: &s,
+                dtcs: &d,
+                vin: &vin,
+            },
+        ));
         assert_eq!(&r.as_slice()[..3], &[0x49, 0x02, 0x01]);
         assert_eq!(&r.as_slice()[3..], b"JS1C7331100123456");
         assert_eq!(r.as_slice().len(), 20); // needs ISO-TP multiframe
@@ -265,8 +313,15 @@ mod tests {
         let s = snapshot();
         let d = dtcs(&[]);
         let vin = *DEFAULT_VIN;
-        let inputs = Inputs { snapshot: &s, dtcs: &d, vin: &vin };
-        assert!(matches!(handle(&[0x22, 0xF1, 0x90], &inputs), Outcome::Silence));
+        let inputs = Inputs {
+            snapshot: &s,
+            dtcs: &d,
+            vin: &vin,
+        };
+        assert!(matches!(
+            handle(&[0x22, 0xF1, 0x90], &inputs),
+            Outcome::Silence
+        ));
         let r = respond(handle_physical(&[0x22, 0xF1, 0x90], &inputs));
         assert_eq!(r.as_slice(), &[0x7F, 0x22, 0x11]);
     }
