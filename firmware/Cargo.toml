@@ -1,0 +1,54 @@
+[package]
+name = "suzuki-canbus-firmware"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+# Deliberately its own workspace: this crate cross-compiles to
+# riscv32imc-unknown-none-elf (see .cargo/config.toml) while the protocol
+# crates at the repo root build and test on the host.
+[workspace]
+
+[dependencies]
+sds = { path = "../crates/sds" }
+obd = { path = "../crates/obd" }
+
+esp-hal = { version = "1.1.2", features = ["esp32c3", "unstable", "log-04"] }
+esp-rtos = { version = "0.3.0", features = ["esp32c3", "embassy", "esp-radio", "esp-alloc", "log-04"] }
+esp-radio = { version = "0.18.0", features = ["esp32c3", "wifi"] }
+esp-backtrace = { version = "0.19.0", features = ["esp32c3", "panic-handler", "println"] }
+esp-println = { version = "0.17.0", features = ["esp32c3", "log-04"] }
+esp-bootloader-esp-idf = { version = "0.5.0", features = ["esp32c3"] }
+esp-alloc = "0.10.0"
+
+embassy-executor = "0.10.0"
+embassy-time = "0.5.0"
+embassy-sync = "0.8.0"
+embassy-futures = "0.1.2"
+# 0.8 (not 0.9) because edge-nal-embassy, which provides the DHCP server's
+# UDP sockets, has not moved to 0.9 yet — same pinning as the upstream
+# esp-hal embassy_access_point example.
+embassy-net = { version = "0.8.0", features = ["proto-ipv4", "medium-ethernet", "tcp", "udp"] }
+edge-dhcp = "0.7.0"
+edge-nal = "0.6.0"
+edge-nal-embassy = "0.8.1"
+
+embedded-io-async = "0.7"
+embedded-can = "0.4"
+heapless = "0.9"
+static_cell = "2.1"
+log = "0.4"
+critical-section = "1.2"
+# riscv32imc has no CAS instructions; portable-atomic provides the atomics
+# we use (plain load/store) natively and would route CAS through
+# critical-section if we ever needed it.
+portable-atomic = { version = "1", default-features = false }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+debug = true
+
+[profile.dev]
+opt-level = "s"

@@ -1,0 +1,13 @@
+/target
+/firmware/target
+**/*.rs.bk
+*.bin
+*.elf
+# KiCad backups / autosaves
+*-backups/
+*.kicad_sch-bak
+*.kicad_pcb-bak
+fp-info-cache
+~*.lck
+# OpenSCAD render outputs
+case/*.stl

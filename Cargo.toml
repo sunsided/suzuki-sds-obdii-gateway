@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/sds", "crates/obd"]
+
+# NOTE: firmware/ is intentionally NOT a workspace member.
+# It targets riscv32imc-unknown-none-elf and carries its own .cargo/config.toml;
+# keeping it separate lets `cargo test` at the root run the host-testable
+# protocol crates without cross-compilation getting in the way.
+
+[workspace.package]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/mmayer/suzuki-canbus"
+
+[workspace.lints.rust]
+unsafe_code = "deny"

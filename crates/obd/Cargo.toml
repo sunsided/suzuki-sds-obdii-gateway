@@ -1,0 +1,12 @@
+[package]
+name = "obd"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Emulated OBD-II (SAE J1979 / ISO 15765-4) server + minimal ISO-TP — no_std, sans-io, host-testable"
+
+[dependencies]
+sds = { path = "../sds" }
+
+[lints]
+workspace = true
