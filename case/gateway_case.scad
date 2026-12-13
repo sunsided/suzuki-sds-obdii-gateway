@@ -151,7 +151,7 @@ module base() {
 
 // Printed upside down: the outer face is at z = 0.
 module lid() {
-    lip = 3;       // centres the lid and stiffens it
+    lip = 3;       // centres the lid; its long sides are ribs against bending
     lip_w = 1.6;
     difference() {
         union() {
@@ -168,6 +168,7 @@ module lid() {
         }
         at_pillars() {
             translate([0, 0, -1]) cylinder(h=lid_t+lip+2, d=2.9, $fn=24);
+            // countersink, on the outer face
             translate([0, 0, -0.01]) cylinder(h=1.5, d1=screw_head_d, d2=2.9, $fn=32);
         }
     }
