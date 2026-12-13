@@ -37,7 +37,7 @@ ordered by how likely they are to need touching.
 | 17 | LEDs, motion sensors and GNSS connector unused | The firmware drives none of them yet; wire the LEDs to link state once the rev A board exists |
 | 18 | Mode 07 always "none pending" | SDS has no pending concept |
 | 19 | FC-Wait / Overflow abort the transfer | Tester will simply re-request |
-| 20 | Case not printed yet | `case/gateway_case.scad` matches the routed board; the cable diameter is a guess |
+| 20 | Case not printed yet | `case/gateway_case.scad` matches the routed board; the glands take 3.5 to 7 mm cables, measure yours. Print-dependent: `gland_d`, `nut_w`, `screw_d`, `usb_plug_fit` |
 
 ## Hardware verification gates (from hardware/README.md)
 

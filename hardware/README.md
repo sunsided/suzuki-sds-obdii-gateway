@@ -259,6 +259,18 @@ update `BOM.csv` by hand and run `./export.sh`. It exports `placement.csv`, the 
 of the schematic and the pictures `board.jpg`, `schematic.png` and `tracks.svg`
 again.
 
+## Protection against moisture
+
+Under the seat the board sees condensation all year round, also inside a closed
+case. Coat it with a conformal coating for electronics after the bring-up, when
+nothing needs to be soldered or measured any more:
+
+1. Clean off flux residue and let the board dry.
+2. Cover J1 to J5, both buttons and the antenna end of U1. Coating inside a
+   connector or a button breaks the contact.
+3. Coat both sides. The 12 V tracks and the pins of J1 and J2 on the bottom matter
+   most.
+
 ## Verification before ordering (mandatory)
 
 - [x] ERC and DRC in KiCad; zero errors.
