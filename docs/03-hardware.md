@@ -1,7 +1,8 @@
 # Hardware — design rationale
 
 Authoritative wiring/netlist/BOM: [`hardware/README.md`](../hardware/README.md),
-[`hardware/gateway.net`](../hardware/gateway.net), [`hardware/BOM.csv`](../hardware/BOM.csv).
+the KiCad project [`hardware/kicad/`](../hardware/kicad/) and
+[`hardware/BOM.csv`](../hardware/BOM.csv).
 This file records the *why*.
 
 ## Key decisions
@@ -42,11 +43,20 @@ This file records the *why*.
   enclosure. Pigtails through cable slots keep the case small and let the
   connectors live where the cable run wants them.
 
+* **LSM6DSV16X + MMC5983MA for 9-axis motion** — the WingMan has its own
+  sensors, but their data is not available to the gateway. The
+  LIS2MDL magnetometer was rejected because it was out of stock with a 24-week
+  lead time in December 2026.
+* **GNSS as a connector, not a chip** — the board sits under the seat next to the
+  Wi-Fi antenna, a bad place for a GNSS antenna. J5 takes an external receiver.
+* **No barometer** — the ECU already reports barometric pressure and intake
+  temperature. J4 takes one if that changes.
+
 ## Bench rig (before the PCB exists)
 
 * ESP32-C3-DevKitM-1
 * TLIN1027DRQ1 on an SOIC-8→DIP adapter, with the three 10k pull-ups
-* SN65HVD230 breakout module (ubiquitous, has the 120 Ω option onboard)
+* SN65HVD230 breakout module (ubiquitous, has a 120 Ω terminator onboard)
 * 12 V bench supply; wire per the same net names
 * GPIO map identical to the PCB (config.rs), so firmware is unchanged
 
@@ -56,7 +66,8 @@ This file records the *why*.
 |---|---|---|
 | 3.3 V | ESP32-C3 Wi-Fi peak | ~350 mA |
 | 3.3 V | K-Line pull-ups + SN65HVD230 | ~15 mA |
+| 3.3 V | LEDs + motion sensors | <10 mA |
 | 12 V | K pull-up (K low) | ~23 mA |
 | 12 V | WingMan (through J2) | per its spec, fused at 1.85 A total |
 
-TSR 1-2433 @ 1 A leaves ~2.5× headroom on 3.3 V.
+TSR 1-2433 @ 1 A leaves ~2.5× headroom on 3.3 V, before anything on J4 or J5.

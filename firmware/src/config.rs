@@ -7,7 +7,7 @@
 
 // TUNE: GPIO assignments live in main.rs (esp-hal pins are typed
 // peripherals, so they cannot be numeric constants here). Current map,
-// chosen to avoid every ESP32-C3 pin with side effects (GPIO2/8/9 strapping,
+// whose firmware-driven pins avoid every ESP32-C3 pin with side effects (GPIO2/8/9 strapping,
 // GPIO18/19 USB D-/D+):
 //
 //   GPIO4  UART1 TX → TLIN1027 pin 4 (TXD)  K-Line
@@ -15,6 +15,13 @@
 //   GPIO6  TWAI TX  → SN65HVD230 pin 1 (D)  CAN
 //   GPIO7  TWAI RX  ← SN65HVD230 pin 4 (R)  CAN
 //   GPIO3  status LED (rev A board, active high; unused on DevKitM-1)
+//
+// Wired on the rev A board, not used by the firmware yet:
+//
+//   GPIO0  I2C SDA, GPIO1 I2C SCL (LSM6DSV16X at 0x6A, MMC5983MA at 0x30)
+//   GPIO2  CAN LED, GPIO8 K-Line LED (boot straps, active low)
+//   GPIO10 LSM6DSV16X INT1
+//   GPIO20 UART0 RX, GPIO21 UART0 TX (GNSS connector J5)
 //
 // Keep this table in sync with main.rs and hardware/README.md.
 

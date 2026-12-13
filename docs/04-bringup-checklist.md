@@ -54,8 +54,8 @@ bike with an unverified stage.
 
 ## Field debug notes
 
-* Status LED (rev A board): currently unused by firmware — TODO wire to
-  link state in `main.rs` once an LED exists.
+* LEDs (rev A board): D3, D7 and D8 are currently unused by firmware — TODO wire
+  them to link state in `main.rs` once the board exists.
 * The default Wi-Fi password (`firmware/src/config.rs`) is public — change it
   before street use (docs/05-tunables.md).
 * Rev A board: `espflash monitor` over USB works while it runs from 12 V (USB

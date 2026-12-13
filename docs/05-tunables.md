@@ -34,14 +34,14 @@ ordered by how likely they are to need touching.
 |--:|---|---|
 | 15 | Wi-Fi AP always on, public default password | Set your own `config::console::PASSWORD`; consider an auto-off timer before street use. WPA2 itself still needs checking on hardware. `firmware/src/config.rs` |
 | 16 | Frame log is RAM-only (64 entries) | Flash persistence (`sequential-storage`) deferred; enough for interactive M1 work via `/log.txt` |
-| 17 | Status LED unused | Wire to link state once rev A board exists |
+| 17 | LEDs, motion sensors and GNSS connector unused | The firmware drives none of them yet; wire the LEDs to link state once the rev A board exists |
 | 18 | Mode 07 always "none pending" | SDS has no pending concept |
 | 19 | FC-Wait / Overflow abort the transfer | Tester will simply re-request |
 | 20 | Case dimensions provisional | `case/gateway_case.scad` — update from routed board |
 
 ## Hardware verification gates (from hardware/README.md)
 
-* ERC in KiCad after redraw/import — the netlist was hand-authored.
+* ERC and DRC are clean in KiCad, but nobody has reviewed the autorouted layout.
 * Pin tables verified against datasheets: ESP32-C3-WROOM-02 v1.7,
   TI TLIN1027-Q1 and ST L9637 (SO-8), TI SN65HVD230. Re-verify on the physical
   parts before power-on.

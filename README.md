@@ -17,7 +17,7 @@ Suzuki ECU ── K-Line/SDS ── [ESP32-C3 gateway] ── CAN/OBD-II ── 
 | `crates/sds` | SDS/KWP2000 codec + session state machine (`no_std`, host-tested) |
 | `crates/obd` | OBD-II server logic + minimal ISO-TP (`no_std`, host-tested) |
 | `firmware/` | ESP32-C3 binary — embassy tasks: K-Line poller, OBD server, Wi-Fi console (own workspace, cross-compiles) |
-| `hardware/` | Netlist, BOM, wiring ground truth for the rev A PCB |
+| `hardware/` | KiCad schematic and layout, BOM, wiring ground truth for the rev A PCB |
 | `case/` | Parametric OpenSCAD enclosure |
 | `docs/` | Plan, protocol notes, tunables index, bring-up checklist |
 
@@ -46,3 +46,7 @@ start at [docs/04-bringup-checklist.md](docs/04-bringup-checklist.md).
 Licensed under the [European Union Public Licence 1.2](LICENSE) (EUPL-1.2).
 This covers the firmware, the crates, the hardware design, the case and the
 documentation.
+
+One exception: `hardware/kicad/gateway.pretty/` is a modified footprint from the
+KiCad library and stays under that library's
+[CC-BY-SA 4.0 licence](https://www.kicad.org/libraries/license/).

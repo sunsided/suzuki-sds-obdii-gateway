@@ -41,7 +41,7 @@ The gateway is a pass-through brick: OBD-II **male** plug toward the bike (mates
 - **Connectors:** PCB-mount OBD-II female (J1962) for the WingMan; short pigtail to an OBD-II male for the bike side. USB-C on board for development.
 - **Misc:** status LED (WS2812 or plain), boot/reset buttons, test points on K, CAN-H/L, 3.3 V.
 
-Design in KiCad under `hardware/kicad/`. Prototype first on a dev board (ESP32-C3-DevKitM-1 + SN65HVD230 breakout + TLIN1027 on an SOIC-8 adapter) — validates everything before spending on the PCB.
+The KiCad project is in `hardware/kicad/`. It differs from the list above where the parts were settled later; `hardware/README.md` is the authority. Prototype first on a dev board (ESP32-C3-DevKitM-1 + SN65HVD230 breakout + TLIN1027 on an SOIC-8 adapter) — validates everything before spending on the PCB.
 
 ## Firmware architecture
 
