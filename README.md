@@ -21,6 +21,12 @@ Suzuki ECU ── K-Line/SDS ── [ESP32-C3 gateway] ── CAN/OBD-II ── 
 | `case/` | Parametric OpenSCAD enclosure |
 | `docs/` | Plan, protocol notes, tunables index, bring-up checklist |
 
+## Prototype
+
+![Illustration of the bench prototype on perfboard: an ESP32-C3-DevKitM-1 wired to an L9637D K-Line transceiver and an SN65HVD230 CAN module, powered from the bike's 12 V through a fuse, a diode and a 3.3 V buck converter, with screw terminals to the bike and WingMan OBD2 connectors](hardware/prototype.svg)
+
+This layout is illustrative and not verified hardware; [hardware/README.md](hardware/README.md) is the authority for wiring.
+
 ## Build
 
 ```sh
