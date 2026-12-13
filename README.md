@@ -27,6 +27,72 @@ Suzuki ECU ── K-Line/SDS ── [ESP32-C3 gateway] ── CAN/OBD-II ── 
 
 This layout is illustrative and not verified hardware; [hardware/README.md](hardware/README.md) is the authority for wiring.
 
+## Getting the hardware
+
+Build the prototype first and try it on the bike. Order the PCB afterwards.
+Prices and stock below are from December 2026.
+
+### Building it from breakouts
+
+| Function | Part | Notes |
+|---|---|---|
+| Controller | ESP32-C3-DevKitM-1, about $8 ([Mouser](https://www.mouser.com/ProductDetail/Espressif-Systems/ESP32-C3-DevKitM-1-N4X?qs=olJun0bQHM8KNNDD%2BFT48A%3D%3D), [DigiKey](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-C3-DEVKITM-1-N4X/25587617)) | The shops now sell the N4X variant; the firmware has not been tried on it |
+| CAN | [Waveshare SN65HVD230 board](https://botland.store/can-bus-modules/6960-sn65hvd230-can-board-waveshare-3945-5904422300715.html), €4.90 | Has a fixed 120 Ω terminator, R2 in its [schematic](https://files.waveshare.com/upload/c/c5/SN65HVD230-CAN-Board-Schematic.pdf). Unsolder it if the bus must stay unterminated |
+| K-Line | [TLIN1027DRQ1](https://www.digikey.ee/en/products/detail/texas-instruments/TLIN1027DRQ1/13563166), €0.85, on a [SOIC-8 to DIP adapter](https://www.artekit.eu/products/breakout-boards/bbadapters/soic-to-dip/soic-8-to-dip-adapter/) | No ready-made module fits. TI's TLIN2029EVM does not work: its chip cuts the fast-init pulse short |
+| 3.3 V supply | [Traco TSR 1-2433](https://www.buerklin.com/en/dc-dc-converter-3-3v-3-3w-78/p/26k2076) | Three leaded pins, fits perfboard directly |
+| Accelerometer, gyroscope | [SparkFun LSM6DSV16X, Qwiic](https://www.sparkfun.com/sparkfun-6dof-imu-breakout-lsm6dsv16x-qwiic.html) ([micro version](https://www.berrybase.de/en/sparkfun-qwiic-micro-6dof-imu-breakout-lsm6dsv16x)) | Optional. The default address can differ from the PCB's 0x6A |
+| Magnetometer | [SparkFun MMC5983MA, Qwiic](https://www.digikey.com/en/products/detail/sparkfun-electronics/SEN-19921/16653188), about $18.50 | Optional |
+
+Leaded substitutes for the surface-mount protection parts:
+
+| PCB part | Leaded part |
+|---|---|
+| F1 | [Bourns MF-RX185/72](https://www.digikey.co.uk/en/products/detail/bourns-inc/MF-RX185-72-0/1232768) |
+| D1 | 1N5822 |
+| D2 | [P6KE22A](https://www.digikey.ca/en/products/detail/taiwan-semiconductor-corporation/P6KE22A/1050351), clamps at 30.6 V |
+| D4 | [P6KE22CA](https://www.digikey.at/en/products/detail/littelfuse-inc/P6KE22CA/688080) |
+| R1 | Any 510 Ω resistor rated 0.5 W or more |
+
+A breadboard is fine on the bench. On the bike, use soldered perfboard:
+vibration loosens breadboard contacts.
+
+### Ordering an assembled board in Europe
+
+| Service | Fit |
+|---|---|
+| [AISLER](https://aisler.net/en/products/assembly) (Germany) | Recommended. Assembles from one board, mixes surface-mount and leaded parts, buys the parts itself and reads KiCad files directly. 6 to 9 working days. [Pricing overview](https://community.aisler.net/t/our-simple-pricing/102); the real price appears after the upload |
+| [Eurocircuits](https://www.eurocircuits.com/services/pcb-assembly-capabilities/) (Belgium) | Also assembles from one board. Ask first whether they accept private customers |
+| [Beta LAYOUT](https://eu.beta-layout.com/pcb/layout/general/) (Germany) | Also draws layouts, but [sells to businesses only](https://de.beta-layout.com/agb/) |
+
+A parts list alone is not enough for any of them; they need the layout in
+`hardware/kicad/`. Work through the checklist in
+[hardware/README.md](hardware/README.md) before you order.
+
+### Printing the case
+
+Send [case/base.stl](case/base.stl) and [case/lid.stl](case/lid.stl) to a printer
+or a print service. After changing anything in `case/gateway_case.scad`, export
+both again:
+
+```sh
+cd case
+openscad -D 'part="base"' -o base.stl gateway_case.scad
+openscad -D 'part="lid"'  -o lid.stl  gateway_case.scad
+```
+
+- **Material:** PETG or ASA. PLA softens in the heat under the seat.
+- **Print setup:** no supports, orientation as exported.
+- **Screws, for plastic:** 4 × M2.5×6 pan head for the board, 4 × M2.5×10
+  countersunk for the lid.
+- **Cable pull protection:** a zip tie up to 4.5 mm wide ties each cable sheath to
+  an anchor inside the case.
+- **GNSS and I²C connectors:** both sit behind thin panels in the side wall. Cut a
+  panel out with a knife when you need that connector.
+- **Measure your cables first.** The files are made for 6.5 mm sheaths, which is a
+  guess. For any other size, set `cable_d` and export again.
+
+The case is not waterproof. It is 111 × 60 × 25 mm when closed.
+
 ## Build
 
 ```sh
