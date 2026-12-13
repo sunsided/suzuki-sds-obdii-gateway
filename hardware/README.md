@@ -90,10 +90,10 @@ shows errors. D5 = PESD2CAN ESD clamp across CANH/CANL.
 
 ```
 J1.1 (+12V, ignition-switched via OBD pin 16)
- └─ F1 polyfuse 2A (1812)
+ └─ F1 polyfuse 1.85A/33V (2920)
      └─ D1 SS34 (reverse polarity, SMA)
          └─ +12V_PROT node:
-             ├─ D2 SMBJ33A TVS → GND (clamps load dump)
+             ├─ D2 SMBJ20A TVS → GND (clamps load dump at 32.4 V)
              ├─ C1 100 µF/50 V + C2 100 nF → GND
              ├─ U4 pin 1 (Vin)
              ├─ U2 pin 7 (VS) + pin 8 (LI)

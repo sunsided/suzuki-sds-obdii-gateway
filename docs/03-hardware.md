@@ -21,10 +21,14 @@ This file records the *why*.
   discrete buck IC because: no inductor/feedback layout to get wrong on a
   blind design, trivially hand-solderable, and unambiguous pinout
   (IN/GND/OUT printed on the part).
-* **Protection** — polyfuse → SS34 reverse diode → SMBJ33A TVS → bulk C.
-  Motorcycle electrics see load dump and cranking sag; the TVS clamps above
-  normal charging voltage (~14.5 V) but below what the 36 V-rated buck and
-  L9637D (VS max 36 V) tolerate.
+* **Protection** — polyfuse → SS34 reverse diode → SMBJ20A TVS → bulk C.
+  Motorcycle electrics see load dump and cranking sag; the TVS stands
+  off 20 V, above normal charging voltage (~14.5 V), and clamps at 32.4 V max,
+  below what the 36 V-rated buck and L9637D (VS max 36 V) tolerate. (An
+  SMBJ33A would clamp at 53.3 V — too late.) A 24 V jump start makes it
+  conduct and trips the fuse. The fuse must be rated for the clamp voltage,
+  not just 12 V: MF-LSMF185/33X is a 33 V part, common 1812 2 A polyfuses
+  are 8 V parts.
 * **CAN termination on a solder jumper** — the WingMan end's termination is
   unknown until measured. A 20 cm two-node bus at 500 kbit/s tolerates
   almost anything; start open, close if errors.
@@ -50,6 +54,6 @@ This file records the *why*.
 | 3.3 V | ESP32-C3 Wi-Fi peak | ~350 mA |
 | 3.3 V | L9637D VCC + SN65HVD230 | ~15 mA |
 | 12 V | K pull-up (K low) | ~23 mA |
-| 12 V | WingMan (through J2) | per its spec, fused at 2 A total |
+| 12 V | WingMan (through J2) | per its spec, fused at 1.85 A total |
 
 TSR 1-2433 @ 1 A leaves ~2.5× headroom on 3.3 V.

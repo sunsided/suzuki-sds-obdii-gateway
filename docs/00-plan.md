@@ -37,7 +37,7 @@ The gateway is a pass-through brick: OBD-II **male** plug toward the bike (mates
 - **MCU:** ESP32-C3-WROOM-02-N4 module. RISC-V, mature esp-hal/embassy support, built-in TWAI (CAN) controller, native USB-serial-JTAG for flashing/logs, Wi-Fi for the console. Module has castellated pads — hand-solderable, but fab assembly preferred.
 - **K-Line transceiver:** L9637D (SO-8), the standard ISO 9141/14230 mono-wire transceiver. 510 Ω pull-up from K to +12 V (tester-side pull-up), TVS on the K pin.
 - **CAN transceiver:** SN65HVD230 (3.3 V supply, no level shifting needed). 120 Ω split termination behind a solder jumper (the WingMan end may or may not terminate — jumper keeps options open). PESD2CAN ESD protection.
-- **Power:** bike's switched 12 V → 3.3 V buck rated ≥36 V input (e.g. MP9943 or LMR51430), preceded by reverse-polarity diode (SS54) or P-FET, SMBJ33A TVS, bulk electrolytic + LC input filter. Motorcycle supply is noisy; over-spec the input stage.
+- **Power:** bike's switched 12 V → 3.3 V buck rated ≥36 V input (e.g. MP9943 or LMR51430), preceded by reverse-polarity diode (SS54) or P-FET, SMBJ20A TVS, bulk electrolytic + LC input filter. Motorcycle supply is noisy; over-spec the input stage.
 - **Connectors:** PCB-mount OBD-II female (J1962) for the WingMan; short pigtail to an OBD-II male for the bike side. USB-C on board for development.
 - **Misc:** status LED (WS2812 or plain), boot/reset buttons, test points on K, CAN-H/L, 3.3 V.
 
