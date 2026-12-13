@@ -87,12 +87,16 @@ module base_with_holes() {
 
 module lid() {
     lip = 1.2;
+    lip_w = 1.6;   // ring only: a solid lip would press on tall components
     difference() {
         union() {
             rbox(out_l, out_w, lid_t, corner_r);
             // inner lip that drops into the cavity
-            translate([wall + 0.3, wall + 0.3, lid_t])
+            translate([wall + 0.3, wall + 0.3, lid_t]) difference() {
                 rbox(in_l - 0.6, in_w - 0.6, lip, corner_r-1);
+                translate([lip_w, lip_w, -1])
+                    rbox(in_l - 0.6 - 2*lip_w, in_w - 0.6 - 2*lip_w, lip+2, corner_r-1-lip_w);
+            }
         }
         // screw through-holes + countersink
         inset = standoff_d/2 + 0.8 + wall;
