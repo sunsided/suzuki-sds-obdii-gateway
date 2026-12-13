@@ -37,7 +37,7 @@ ordered by how likely they are to need touching.
 | 17 | LEDs, motion sensors and GNSS connector unused | The firmware drives none of them yet; wire the LEDs to link state once the rev A board exists |
 | 18 | Mode 07 always "none pending" | SDS has no pending concept |
 | 19 | FC-Wait / Overflow abort the transfer | Tester will simply re-request |
-| 20 | Case dimensions provisional | `case/gateway_case.scad` — update from routed board |
+| 20 | Case not printed yet | `case/gateway_case.scad` matches the routed board; the cable diameter is a guess |
 
 ## Hardware verification gates (from hardware/README.md)
 

@@ -40,7 +40,7 @@ This file records the *why*.
   regardless), so there is no USB/12 V power-mux question at all.
 * **Screw terminals + pigtails instead of PCB-mount J1962** — PCB-mount
   OBD connectors are bulky, nonstandard in KiCad, and would dictate the
-  enclosure. Pigtails through cable slots keep the case small and let the
+  enclosure. Pigtails through cable holes keep the case small and let the
   connectors live where the cable run wants them.
 
 * **LSM6DSV16X + MMC5983MA for 9-axis motion** — the WingMan has its own
