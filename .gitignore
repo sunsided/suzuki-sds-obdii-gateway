@@ -9,5 +9,3 @@
 *.kicad_pcb-bak
 fp-info-cache
 ~*.lck
-# OpenSCAD render outputs
-case/*.stl

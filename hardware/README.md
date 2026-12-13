@@ -1,10 +1,14 @@
 # Gateway hardware — rev A
 
-Ground truth for the circuit. The netlist (`gateway.net`) and BOM (`BOM.csv`)
-are generated from this document; if they ever disagree, this file wins.
+The circuit lives in the KiCad 9 project [`kicad/`](kicad/), with a
+[PDF of the schematic](kicad/gateway-schematic.pdf). The tables below explain it
+pin by pin, and `BOM.csv` lists the parts. If they ever disagree, stop and check
+against the datasheets.
 
-**Status: designed blind — not yet ERC-checked in KiCad, not yet built.**
-Verification steps at the bottom are mandatory before ordering.
+**Status: ERC and DRC clean, but not built or tested.** The tracks were placed
+by an autorouter. The steps at the bottom are mandatory before ordering.
+
+![3D rendering of the rev A board: screw terminals on the left edge, the power input along the top, the ESP32-C3 module on the right edge, and the GNSS, I2C and USB-C connectors along the bottom edge](board.jpg)
 
 ## Block diagram
 
@@ -38,18 +42,18 @@ ESP32-C3-WROOM-02 datasheet v1.7, TI SN65HVD230 datasheet.
 | 4 | IO5 | `SDS_RX` ← U2 pin 1 (RX) |
 | 5 | IO6 | `CAN_TX` → U3 pin 1 (D) |
 | 6 | IO7 | `CAN_RX` ← U3 pin 4 (R) |
-| 7 | IO8 | R4 10k → +3V3 (boot strap) |
+| 7 | IO8 | R4 10k → +3V3 (boot strap), `LED_KLINE` (D7, active low) |
 | 8 | IO9 | SW1 (boot) → GND (internal pull-up) |
 | 9, 19 | GND | GND (19 = thermal pad — stitch with vias) |
-| 10 | IO10 | — |
-| 11 | RXD/IO20 | test point TP4 (spare UART0) |
-| 12 | TXD/IO21 | test point TP5 (spare UART0) |
+| 10 | IO10 | `IMU_INT` ← U5 pin 4 (INT1) |
+| 11 | RXD/IO20 | TP4, J5 pin 3 (UART0, from the GNSS receiver) |
+| 12 | TXD/IO21 | TP5, J5 pin 2 (UART0, to the GNSS receiver) |
 | 13 | IO18 | USB D− → J3 |
 | 14 | IO19 | USB D+ → J3 |
-| 15 | IO3 | R8 1k → D3 LED → GND |
-| 16 | IO2 | R5 10k → +3V3 (boot strap, else unused) |
-| 17 | IO1 | — |
-| 18 | IO0 | — |
+| 15 | IO3 | R8 1k → D3 LED → GND (active high) |
+| 16 | IO2 | R5 10k → +3V3 (boot strap), `LED_CAN` (D8, active low) |
+| 17 | IO1 | `I2C_SCL`, R17 4.7k → +3V3 |
+| 18 | IO0 | `I2C_SDA`, R16 4.7k → +3V3 |
 
 ### U2 — TLIN1027DRQ1 (SOIC-8) — K-Line transceiver
 
@@ -98,6 +102,76 @@ CANL. **TUNE:** leave JP1 open initially — a two-node bus this short usually
 works with the WingMan's own termination; close JP1 if the M2 bench sniff
 shows errors. D5 = PESD2CAN ESD clamp across CANH/CANL.
 
+### U5 — LSM6DSV16X (LGA-14) — accelerometer and gyroscope
+
+I²C address 0x6A.
+
+| Pin | Name | Connects to |
+|----:|------|-------------|
+| 1 | SDO/SA0 | GND (selects 0x6A) |
+| 2, 3 | SDx, SCx | GND (unused) |
+| 4 | INT1 | `IMU_INT` → U1 pin 10 |
+| 5 | VDDIO | +3V3, C9 100nF to GND |
+| 6, 7 | GND | GND |
+| 8 | VDD | +3V3, C10 100nF to GND |
+| 9, 10, 11 | INT2, OCS_Aux, SDO_Aux | n.c. |
+| 12 | CS | +3V3 (selects I²C) |
+| 13 | SCL | `I2C_SCL` |
+| 14 | SDA | `I2C_SDA` |
+
+### U6 — MMC5983MA (LGA-16) — magnetometer
+
+I²C address 0x30.
+
+| Pin | Name | Connects to |
+|----:|------|-------------|
+| 1 | SCL | `I2C_SCL` |
+| 2 | VDD | +3V3, C11 1µF to GND |
+| 4 | CS | +3V3 (selects I²C) |
+| 9, 11 | GND | GND |
+| 10 | CAP | C13 10µF to GND |
+| 13 | VDDIO | +3V3, C12 100nF to GND |
+| 16 | SDA | `I2C_SDA` |
+| others | SDO, INT, NC | n.c. |
+
+The steel and the currents of the bike disturb the magnetometer. It needs a
+calibration in its final mounting position.
+
+### LEDs
+
+| LED | Colour | Pin | On when |
+|---|---|---|---|
+| D6 POWER | red | +3V3 through R13 1k | 3.3 V is present |
+| D3 STATUS | green | IO3 through R8 1k | IO3 is high |
+| D7 K-LINE | yellow | IO8, R14 1k to +3V3 | IO8 is low |
+| D8 CAN | yellow | IO2, R15 1k to +3V3 | IO2 is low |
+
+IO2 and IO8 are boot straps that must be high at reset, which is why their LEDs
+are active low. The firmware drives none of D3, D7 and D8 yet.
+
+### J4 (I²C) and J5 (GNSS) — optional connectors
+
+Both can stay unpopulated.
+
+| Pin | J4: Qwiic / STEMMA QT, JST SH 1.0 mm | J5: GNSS, JST GH 1.25 mm |
+|----:|---|---|
+| 1 | GND | +3V3 |
+| 2 | +3V3 | `U0TXD` (to the receiver's RX) |
+| 3 | `I2C_SDA` | `U0RXD` (from the receiver's TX) |
+| 4 | `I2C_SCL` | GND |
+
+**Check the pin order of the receiver cable before you plug it in.** GNSS
+receivers do not share one, and many of them need 5 V, which this board does not
+have. The ROM bootloader prints on `U0TXD` at every boot; receivers ignore that.
+
+The receiver is external because it needs a view of the sky, and the board sits
+under the seat next to its own Wi-Fi antenna. Choose a receiver with its own
+backup battery or supercapacitor. That keeps its clock and almanac while the
+ignition is off, so it finds a position faster after a stop. Satellite orbit data
+is only good for about four hours, so after a night the start is quicker than a
+cold one but not instant. A supercapacitor on this board would not help: the four
+wires of J5 carry no backup supply.
+
 ### Power input chain
 
 ```
@@ -143,34 +217,42 @@ this avoids any 5 V back-feed path. Bench flashing: 12 V PSU on, then USB.
 The bike-side OBD2 male plug mates with the existing Suzuki-6-pin→OBD2
 adapter cable; the WingMan plugs into the female socket.
 
-## Layout notes (for whoever routes the board)
+## Layout
+
+74 × 54 mm, 2 layers, 1 oz copper, 0.2 mm minimum track, 0.3 mm minimum drill.
+Four M2.5 holes, each 4 mm from both edges. Order the gold finish (ENIG): U5 and U6
+need the flat surface, and the vias are too small for AISLER's HASL boards.
+Checked against [AISLER's ENIG rules](https://community.aisler.net/t/2-layer-hd-design-rules/3732). Rules to keep when you change it:
 
 * **Antenna keep-out:** U1's antenna end must overhang the PCB edge or sit
   over a copper-free zone per the WROOM-02 datasheet — no copper on any
   layer under the antenna, module at board edge.
+* No copper directly under U5 and U6 on the top layer, and keep both away from
+  the 12 V path.
 * Keep U3→J2 CANH/CANL as a short parallel pair.
 * K-line is slow (10.4 kbaud) — routing is uncritical, but keep D4 close
   to J1.
-* Power chain F1→D1→D2→C1→U4 in a straight line near J1; U4 needs no
+* Power chain F1→D1→D2→C1→U4 in a straight line near J1, 1.5 mm wide; U4 needs no
   special layout (integrated module).
-* GND: single solid pour, stitch U1 pin 19 pad with ≥4 vias.
-* Board fits 60 × 45 mm comfortably; 2-layer, 1 oz, 0.2 mm min trace —
-  well within any fab's cheapest tier.
+* GND: pour on both layers with stitching vias, stitch U1 pin 19 pad with ≥4 vias.
 
-## Ordering (JLCPCB-style)
+## Ordering
 
-1. Import `gateway.net` into KiCad pcbnew (File → Import Netlist) **or**
-   redraw the schematic from the tables above (~1 h) to get ERC checking —
-  strongly recommended, this design has not seen ERC yet.
-2. Route per notes above; export Gerbers + drill.
-3. Upload to fab; for assembly, upload BOM.csv + generated CPL. Fill in the
-   fab's own part numbers for each MPN at order time (deliberately not
-   hard-coded here — stock rotates).
-4. Hand-solder afterwards: J1/J2 terminals, U4 module, J3 if not assembled.
+1. Work through the checklist below.
+2. Upload `kicad/gateway.kicad_pcb` to the assembly service. AISLER reads KiCad
+   files directly; for other services, export Gerbers, drill files and a placement
+   file from KiCad.
+3. Compare every part the service picks with `BOM.csv`. Parts without an MPN are
+   generic; the voltage and power ratings in the list still apply.
+4. U5 and U6 have pads underneath and need reflow soldering. J1, J2 and U4 are
+   leaded and easy to solder by hand if the service leaves them out.
 
 ## Verification before ordering (mandatory)
 
-- [ ] Redraw/ERC in KiCad; zero errors.
-- [ ] Cross-check U1/U2/U3 pin numbers against the tables above.
+- [x] ERC and DRC in KiCad; zero errors.
+- [ ] Build the whole circuit with a DevKitM-1 first and try it on the bike
+      (docs/04).
+- [ ] Have a second person read the schematic and the layout.
+- [ ] Cross-check the pin numbers of U1, U2, U3, U5 and U6 against the datasheets.
 - [ ] Confirm TSR 1-2433 (or K7803) pinout printed on the part: IN/GND/OUT.
-- [ ] Breadboard the whole circuit with a DevKitM-1 first (docs/04).
+- [ ] Print the layout at 1:1 and lay the real connectors on it.
