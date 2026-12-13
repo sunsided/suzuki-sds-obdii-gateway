@@ -392,4 +392,18 @@ mod tests {
         let r = respond(handle_physical(&[0x03], &inputs));
         assert_eq!(r.as_slice(), &[0x7F, 0x03, 0x22]);
     }
+
+    /// A known-empty list is a positive answer, physically addressed too.
+    #[test]
+    fn mode03_physical_reports_no_faults() {
+        let s = snapshot();
+        let d = dtcs(&[]);
+        let inputs = Inputs {
+            snapshot: &s,
+            dtcs: Some(&d),
+            vin: DEFAULT_VIN,
+        };
+        let r = respond(handle_physical(&[0x03], &inputs));
+        assert_eq!(r.as_slice(), &[0x43, 0x00]);
+    }
 }
