@@ -50,7 +50,7 @@ This file records the *why*.
 * **GNSS as a connector, not a chip** — the board sits under the seat next to the
   Wi-Fi antenna, a bad place for a GNSS antenna. J5 takes an external receiver.
 * **No barometer** — the ECU already reports barometric pressure and intake
-  temperature. J4 takes one if that changes.
+  temperature. An I²C barometer can plug into J4 if that changes.
 
 ## Bench rig (before the PCB exists)
 
