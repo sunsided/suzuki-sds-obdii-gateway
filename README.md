@@ -40,3 +40,9 @@ cargo run --release             # flash + monitor (needs: cargo install espflash
 Code-complete for the bench, **nothing verified against the bike yet**.
 Every assumption made blind is indexed in [docs/05-tunables.md](docs/05-tunables.md);
 start at [docs/04-bringup-checklist.md](docs/04-bringup-checklist.md).
+
+## License
+
+Licensed under the [European Union Public Licence 1.2](LICENSE) (EUPL-1.2).
+This covers the firmware, the crates, the hardware design, the case and the
+documentation.

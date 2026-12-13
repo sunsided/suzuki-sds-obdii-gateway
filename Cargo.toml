@@ -9,7 +9,7 @@ members = ["crates/sds", "crates/obd"]
 
 [workspace.package]
 edition = "2021"
-license = "MIT OR Apache-2.0"
+license = "EUPL-1.2"
 repository = "https://github.com/mmayer/suzuki-canbus"
 
 [workspace.lints.rust]
