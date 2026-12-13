@@ -86,28 +86,42 @@ A parts list alone is not enough for any of them; they need the layout in
 
 ### Printing the case
 
-Send [case/base.stl](case/base.stl) and [case/lid.stl](case/lid.stl) to a printer
-or a print service. After changing anything in `case/gateway_case.scad`, export
-both again:
+Send [case/base.stl](case/base.stl), [case/lid.stl](case/lid.stl) and
+[case/usb_plug.stl](case/usb_plug.stl) to a printer or a print service. After
+changing anything in `case/gateway_case.scad`, export all three again:
 
 ```sh
 cd case
 openscad -D 'part="base"' -o base.stl gateway_case.scad
 openscad -D 'part="lid"'  -o lid.stl  gateway_case.scad
+openscad -D 'part="usb_plug"' -o usb_plug.stl gateway_case.scad
 ```
 
-- **Material:** PETG or ASA. PLA softens in the heat under the seat.
+- **Material:** ASA for the base and the lid; PETG also works. PLA softens in the
+  heat under the seat. The USB plug needs a soft material, TPU.
 - **Print setup:** no supports, orientation as exported.
-- **Screws, for plastic:** 4 × M2.5×6 pan head for the board, 4 × M2.5×10
-  countersunk for the lid.
-- **Cable pull protection:** a zip tie up to 4.5 mm wide ties each cable sheath to
-  an anchor inside the case.
-- **GNSS and I²C connectors:** both sit behind thin panels in the side wall. Cut a
-  panel out with a knife when you need that connector.
-- **Measure your cables first.** The files are made for 6.5 mm sheaths, which is a
-  guess. For any other size, set `cable_d` and export again.
 
-The case is not waterproof. It is 111 × 60 × 25 mm when closed.
+Parts to buy for the case:
+
+| Part | Quantity | Use |
+|---|---|---|
+| Cable gland M12 × 1.5 with lock nut, for example LAPP SKINTOP ST-M 12 and GMP-GL-M 12 | 2 | Seals the cables and holds them against a pull |
+| Soft silicone sponge cord, 2 mm | 35 cm | Seal in the groove under the lid |
+| Screw for plastic, M2.5 × 6, pan head | 4 | Board |
+| Screw for plastic, M2.5 × 12, countersunk | 4 | Lid |
+
+- **Cables:** the glands fit round cables of 3.5 to 7 mm. Measure yours before you
+  order the print.
+- **GNSS and I²C connectors:** both sit behind thin panels in the side wall. Cut a
+  panel out with a knife before you install the board, and seal the gap around the
+  cable with silicone.
+- **Mounting:** under the seat with the cables pointing down. Water then runs off,
+  and the drain hole between the glands is the lowest point. Keep that hole open.
+- **Coating:** the case keeps splashes out, but not condensation. Coat the board as
+  described in [hardware/README.md](hardware/README.md#protection-against-moisture).
+
+The case is splash-proof at best, not waterproof, and nobody has tested it yet.
+Closed, it is 110 × 63 × 29 mm; the glands add about 22 mm on the cable side.
 
 ## Build
 

@@ -23,6 +23,8 @@ bike with an unverified stage.
 ## 2. On the bike, ignition on (engine off)
 
 - [ ] Battery voltage sane at J1 (≈12.5 V).
+- [ ] Ignition off: J1 drops to 0 V. If it does not, pin 16 is always live and the
+      gateway drains the battery while parked.
 - [ ] Console: link **up**, `polls_ok` counting.
 - [ ] `/log.txt`: full `61 08` responses arriving.
 - [ ] Run the M1 field-identification procedure (docs/01) and fix

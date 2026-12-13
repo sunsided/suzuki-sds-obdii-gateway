@@ -79,22 +79,23 @@ tasks:
       - cargo doc --workspace --no-deps --open
 
   case:render:
-    desc: Render the enclosure STLs (base + lid)
+    desc: Render the enclosure STLs (base, lid, USB plug)
     dir: case
     preconditions:
       - sh: command -v openscad
         msg: "openscad not found — install from https://openscad.org/downloads.html"
     sources: ['gateway_case.scad']
-    generates: ['base.stl', 'lid.stl']
+    generates: ['base.stl', 'lid.stl', 'usb_plug.stl']
     cmds:
       - openscad -D 'part="base"' -o base.stl gateway_case.scad
       - openscad -D 'part="lid"'  -o lid.stl  gateway_case.scad
+      - openscad -D 'part="usb_plug"' -o usb_plug.stl gateway_case.scad
 
   case:clean:
     desc: Remove rendered enclosure STLs
     dir: case
     cmds:
-      - rm -f base.stl lid.stl
+      - rm -f base.stl lid.stl usb_plug.stl
 
   clean:
     desc: Remove all build output (host, firmware, enclosure)

@@ -79,7 +79,7 @@ Key protocol references (verify during build): ECUhacking.net SDS thread (byte o
 
 **M4 — PCB rev A.** KiCad schematic/layout per hardware section, fab + assembly order, bring-up, migrate firmware (pin map only). Keep dev rig as reference.
 
-**M5 — Enclosure + hardening.** Printed case (under-seat mount, strain relief on both cables, vibration padding); conformal coating optional. Brown-out/ignition-cycling robustness, watchdog, Wi-Fi console off by default after N minutes (power + security).
+**M5 — Enclosure + hardening.** Printed case (under-seat mount, strain relief on both cables, vibration padding); conformal coating against condensation. Brown-out/ignition-cycling robustness, watchdog, Wi-Fi console off by default after N minutes (power + security).
 
 ## Risks / unknowns
 
