@@ -9,7 +9,7 @@ This project builds an ESP32-C3-based gateway that:
 2. Acts as an OBD-II **server** (emulated ECU) on CAN, answering the WingMan's standard PID requests from a cached snapshot.
 3. Extras: Wi-Fi debug console, raw SDS frame logger, DTC translation (Suzuki codes → OBD-II mode 03).
 
-**Architecture decision (user question — proactive fetching):** The gateway polls the ECU proactively and independently of the WingMan. A background task refreshes a full SDS data snapshot ~10×/second (one request/response cycle ≈ 60–80 ms at 10.4 kbaud). OBD requests on CAN are answered from this cache in <5 ms. The WingMan still *polls* (OBD-II is strictly request/response — an emulated ECU must not spontaneously push mode-01 responses), but it never waits on the K-Line. Latency is a non-issue for tracker telemetry.
+**Architecture decision (user question — proactive fetching):** The gateway polls the ECU proactively and independently of the WingMan. A background task refreshes a full SDS data snapshot 6–7×/second (one poll cycle ≈ 150 ms at 10.4 kbaud, including the mandatory gap between requests). OBD requests on CAN are answered from this cache in <5 ms. The WingMan still *polls* (OBD-II is strictly request/response — an emulated ECU must not spontaneously push mode-01 responses), but it never waits on the K-Line. Latency is a non-issue for tracker telemetry.
 
 Decisions already made with the user:
 - **Firmware:** Rust, `no_std`, embassy + esp-hal.
@@ -23,7 +23,7 @@ Suzuki 6-pin ──(existing K-Line adapter cable)──> OBD2 male plug ┐
                                                                   │ K (pin 7), +12V (16), GND (4/5)
                                               ┌───────────────────┴──────────────────┐
                                               │  Gateway                             │
-                                              │  L9637D ── UART1 ── ESP32-C3 ── TWAI ── SN65HVD230
+                                              │  TLIN1027 ─ UART1 ── ESP32-C3 ── TWAI ── SN65HVD230
                                               │  12V→3.3V buck, TVS, reverse-prot.   │
                                               └───────────────────┬──────────────────┘
                                                                   │ CAN-H (6), CAN-L (14), +12V, GND
@@ -35,13 +35,13 @@ The gateway is a pass-through brick: OBD-II **male** plug toward the bike (mates
 ## Hardware (rev A)
 
 - **MCU:** ESP32-C3-WROOM-02-N4 module. RISC-V, mature esp-hal/embassy support, built-in TWAI (CAN) controller, native USB-serial-JTAG for flashing/logs, Wi-Fi for the console. Module has castellated pads — hand-solderable, but fab assembly preferred.
-- **K-Line transceiver:** L9637D (SO-8), the standard ISO 9141/14230 mono-wire transceiver. 510 Ω pull-up from K to +12 V (tester-side pull-up), TVS on the K pin.
+- **K-Line transceiver:** TLIN1027DRQ1 (SOIC-8), an ISO 9141 capable LIN transceiver without dominant timeout. 510 Ω pull-up from K to +12 V (tester-side pull-up), TVS on the K pin.
 - **CAN transceiver:** SN65HVD230 (3.3 V supply, no level shifting needed). 120 Ω split termination behind a solder jumper (the WingMan end may or may not terminate — jumper keeps options open). PESD2CAN ESD protection.
-- **Power:** bike's switched 12 V → 3.3 V buck rated ≥36 V input (e.g. MP9943 or LMR51430), preceded by reverse-polarity diode (SS54) or P-FET, SMBJ33A TVS, bulk electrolytic + LC input filter. Motorcycle supply is noisy; over-spec the input stage.
+- **Power:** bike's switched 12 V → 3.3 V buck rated ≥36 V input (e.g. MP9943 or LMR51430), preceded by reverse-polarity diode (SS54) or P-FET, SMBJ20A TVS, bulk electrolytic + LC input filter. Motorcycle supply is noisy; over-spec the input stage.
 - **Connectors:** PCB-mount OBD-II female (J1962) for the WingMan; short pigtail to an OBD-II male for the bike side. USB-C on board for development.
 - **Misc:** status LED (WS2812 or plain), boot/reset buttons, test points on K, CAN-H/L, 3.3 V.
 
-Design in KiCad under `hardware/kicad/`. Prototype first on a dev board (ESP32-C3-DevKitM-1 + SN65HVD230 breakout + L9637D on an SOIC-8 adapter) — validates everything before spending on the PCB.
+Design in KiCad under `hardware/kicad/`. Prototype first on a dev board (ESP32-C3-DevKitM-1 + SN65HVD230 breakout + TLIN1027 on an SOIC-8 adapter) — validates everything before spending on the PCB.
 
 ## Firmware architecture
 
@@ -58,7 +58,7 @@ docs/              # protocol notes, decoded SDS byte map, WingMan sniff logs
 
 Embassy tasks in `firmware/`:
 
-1. **`sds_poller`** — owns UART1 + L9637D. Fast-init (25 ms low / 25 ms high on K, then StartCommunication `0x81`), target address 0x12, source 0xF1. Then loops: `ReadDataByLocalIdentifier 0x08` (full sensor block) at ~10 Hz, `TesterPresent 0x3E` keep-alive, periodic DTC read (KWP `0x18`). Writes decoded values into a shared `watch`/`mutex` cache. Handles ignition-off/bus-silence with re-init and backoff.
+1. **`sds_poller`** — owns UART1 + TLIN1027. Fast-init (25 ms low / 25 ms high on K, then StartCommunication `0x81`), target address 0x12, source 0xF1. Then loops: `ReadDataByLocalIdentifier 0x08` (full sensor block) at 6–7 Hz, which also keeps the session alive, periodic DTC read (KWP `0x18`). Writes decoded values into a shared `watch`/`mutex` cache. Handles ignition-off/bus-silence with re-init and backoff.
 2. **`obd_server`** — owns TWAI @ 500 kbit/s, 11-bit IDs. Listens on functional 0x7DF + physical 0x7E0, responds as 0x7E8. Implements: mode 01 (supported-PID bitmaps + RPM 0x0C, speed 0x0D, coolant 0x05, TPS 0x11, IAT 0x0F, battery via 0x42, MAP 0x0B if available), mode 03 (translated DTCs), mode 09 (VIN — multi-frame ISO-TP; VIN can be read from SDS or configured). Single-frame responses cover almost everything; ISO-TP only needed for VIN → implement the minimal subset.
 3. **`console`** — esp-wifi AP mode + embassy-net + picoserve: one page with live cached values, SDS link state, recent raw frames; endpoint to download the frame log.
 4. **`logger`** — ring buffer of raw SDS frames in RAM, flushed to a flash partition (esp-storage / sequential-storage crate); used to reverse-engineer/verify byte offsets against the dash.
@@ -71,7 +71,7 @@ Key protocol references (verify during build): ECUhacking.net SDS thread (byte o
 
 **M0 — Scaffolding.** Cargo workspace, esp-hal template for C3, CI running host tests, blink + defmt-over-USB log. Order dev-board parts.
 
-**M1 — K-Line on the bench, then bike.** L9637D on breadboard, 12 V bench supply. Implement fast-init + SDS session in `crates/sds`. On the bike: capture full `0x08` response, log via logger, decode fields against the dash (RPM, ECT, TPS, speed, gear). Deliverable: documented byte map in `docs/` for the DL650 L7.
+**M1 — K-Line on the bench, then bike.** TLIN1027 on breadboard, 12 V bench supply. Implement fast-init + SDS session in `crates/sds`. On the bike: capture full `0x08` response, log via logger, decode fields against the dash (RPM, ECT, TPS, speed, gear). Deliverable: documented byte map in `docs/` for the DL650 L7.
 
 **M2 — OBD-II server on the bench.** TWAI + SN65HVD230. First test against a phone ELM327 app or `can-utils` on a USB-CAN dongle. Then: power the WingMan on the bench from 12 V, connect CAN, **sniff and log every request it sends** (IDs, modes, PIDs, whether it wants VIN). This resolves the biggest unknown — what the WingMan actually requires before it reports OBD as working.
 

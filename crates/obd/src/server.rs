@@ -12,7 +12,11 @@ pub const MODE_PENDING_DTCS: u8 = 0x07;
 pub const MODE_VEHICLE_INFO: u8 = 0x09;
 
 pub const NRC_SERVICE_NOT_SUPPORTED: u8 = 0x11;
-pub const NRC_SUBFUNC_NOT_SUPPORTED: u8 = 0x12;
+/// The ECU cannot do this right now, e.g. because the K-Line is down.
+pub const NRC_CONDITIONS_NOT_CORRECT: u8 = 0x22;
+
+/// ISO 15765-4 limit, and all that fits a Single Frame next to the mode byte.
+const MAX_PIDS_PER_REQUEST: usize = 6;
 
 /// Fallback VIN if none was read from the ECU / configured.
 /// 17 chars, structurally valid, obviously synthetic ("0"-serial).
@@ -45,6 +49,12 @@ impl Response {
             len: 0,
         }
     }
+    /// Negative response `7F <mode> <nrc>`.
+    fn negative(mode: u8, nrc: u8) -> Self {
+        let mut r = Self::new();
+        r.extend(&[0x7F, mode, nrc]);
+        r
+    }
     fn push(&mut self, b: u8) {
         self.buf[self.len] = b;
         self.len += 1;
@@ -62,7 +72,8 @@ impl Response {
 /// this from the SDS poller's shared state before each dispatch.
 pub struct Inputs<'a> {
     pub snapshot: &'a SensorSnapshot,
-    pub dtcs: &'a DtcList,
+    /// `None` until the ECU has reported its stored DTCs.
+    pub dtcs: Option<&'a DtcList>,
     pub vin: &'a [u8; 17],
 }
 
@@ -72,38 +83,11 @@ pub fn handle(request: &[u8], inputs: &Inputs<'_>) -> Outcome {
         return Outcome::Silence;
     };
     match mode {
-        MODE_LIVE_DATA => {
-            let Some(&pid) = request.get(1) else {
-                return Outcome::Silence;
-            };
-            // While the K-Line session is down we still answer the
-            // supported-PID bitmaps (so the WingMan can enumerate us) but
-            // stay silent on data PIDs rather than reporting zeros as truth.
-            let is_bitmap = pid % 0x20 == 0;
-            if !inputs.snapshot.valid && !is_bitmap {
-                return Outcome::Silence;
-            }
-            let mil_on = inputs.dtcs.count > 0;
-            let dtc_count = inputs.dtcs.count as u8;
-            match pid::encode(pid, inputs.snapshot, mil_on, dtc_count) {
-                Some(data) => {
-                    let mut r = Response::new();
-                    r.push(0x41);
-                    r.push(pid);
-                    r.extend(data.as_slice());
-                    Outcome::Respond(r)
-                }
-                None => Outcome::Silence,
-            }
-        }
-        MODE_STORED_DTCS => {
-            let mut r = Response::new();
-            r.push(0x43);
-            r.push(inputs.dtcs.count as u8);
-            for d in inputs.dtcs.iter() {
-                r.extend(&d.code.to_be_bytes());
-            }
-            Outcome::Respond(r)
+        MODE_LIVE_DATA => live_data(&request[1..], inputs),
+        MODE_STORED_DTCS => stored_dtcs(inputs),
+        // Never promise a clear that cannot reach the ECU.
+        MODE_CLEAR_DTCS if !inputs.snapshot.valid => {
+            Outcome::Respond(Response::negative(mode, NRC_CONDITIONS_NOT_CORRECT))
         }
         MODE_CLEAR_DTCS => {
             let mut r = Response::new();
@@ -146,24 +130,63 @@ pub fn handle(request: &[u8], inputs: &Inputs<'_>) -> Outcome {
     }
 }
 
-/// Like [`handle`], but for physically-addressed (0x7E0) requests where
-/// unknown services must produce a negative response instead of silence.
-pub fn handle_physical(request: &[u8], inputs: &Inputs<'_>) -> Outcome {
-    match handle(request, inputs) {
-        Outcome::Silence => {
-            let Some(&mode) = request.first() else {
-                return Outcome::Silence;
-            };
-            match mode {
-                MODE_LIVE_DATA | MODE_VEHICLE_INFO => Outcome::Silence, // unsupported PID: stay silent
-                _ => {
-                    let mut r = Response::new();
-                    r.extend(&[0x7F, mode, NRC_SERVICE_NOT_SUPPORTED]);
-                    Outcome::Respond(r)
-                }
-            }
+/// Mode 01: answer every supported PID of the request in one response.
+fn live_data(pids: &[u8], inputs: &Inputs<'_>) -> Outcome {
+    let dtc_count = inputs.dtcs.map(|d| d.count as u8);
+    let mut r = Response::new();
+    r.push(0x41);
+
+    for &pid in pids.iter().take(MAX_PIDS_PER_REQUEST) {
+        // While the K-Line session is down we still answer the
+        // supported-PID bitmaps (so the WingMan can enumerate us) but
+        // stay silent on data PIDs rather than reporting zeros as truth.
+        let is_bitmap = pid % 0x20 == 0;
+        if !inputs.snapshot.valid && !is_bitmap {
+            continue;
         }
-        other => other,
+
+        if let Some(data) = pid::encode(pid, inputs.snapshot, dtc_count) {
+            r.push(pid);
+            r.extend(data.as_slice());
+        }
+    }
+
+    if r.len > 1 {
+        Outcome::Respond(r)
+    } else {
+        Outcome::Silence
+    }
+}
+
+/// Mode 03: list the stored DTCs, or stay silent while they are unknown.
+fn stored_dtcs(inputs: &Inputs<'_>) -> Outcome {
+    let Some(dtcs) = inputs.dtcs else {
+        return Outcome::Silence;
+    };
+
+    let mut r = Response::new();
+    r.push(0x43);
+    r.push(dtcs.count as u8);
+    for d in dtcs.iter() {
+        r.extend(&d.code.to_be_bytes());
+    }
+
+    Outcome::Respond(r)
+}
+
+/// Like [`handle`], but for physically-addressed (0x7E0) requests where
+/// a service we cannot serve must produce a negative response instead of
+/// silence.
+pub fn handle_physical(request: &[u8], inputs: &Inputs<'_>) -> Outcome {
+    let outcome = handle(request, inputs);
+    let (Outcome::Silence, Some(&mode)) = (&outcome, request.first()) else {
+        return outcome;
+    };
+
+    match mode {
+        MODE_LIVE_DATA | MODE_VEHICLE_INFO => Outcome::Silence, // unsupported PID: stay silent
+        MODE_STORED_DTCS => Outcome::Respond(Response::negative(mode, NRC_CONDITIONS_NOT_CORRECT)),
+        _ => Outcome::Respond(Response::negative(mode, NRC_SERVICE_NOT_SUPPORTED)),
     }
 }
 
@@ -215,7 +238,7 @@ mod tests {
             &[0x01, 0x0C],
             &Inputs {
                 snapshot: &s,
-                dtcs: &d,
+                dtcs: Some(&d),
                 vin: &vin,
             },
         ));
@@ -230,7 +253,7 @@ mod tests {
         let vin = *DEFAULT_VIN;
         let inputs = Inputs {
             snapshot: &s,
-            dtcs: &d,
+            dtcs: Some(&d),
             vin: &vin,
         };
         assert!(matches!(handle(&[0x01, 0x0C], &inputs), Outcome::Silence));
@@ -249,7 +272,7 @@ mod tests {
             &[0x03],
             &Inputs {
                 snapshot: &s,
-                dtcs: &d,
+                dtcs: Some(&d),
                 vin: &vin,
             },
         ));
@@ -265,7 +288,7 @@ mod tests {
             &[0x01, 0x01],
             &Inputs {
                 snapshot: &s,
-                dtcs: &d,
+                dtcs: Some(&d),
                 vin: &vin,
             },
         ));
@@ -281,7 +304,7 @@ mod tests {
             &[0x04],
             &Inputs {
                 snapshot: &s,
-                dtcs: &d,
+                dtcs: Some(&d),
                 vin: &vin,
             },
         ) {
@@ -299,7 +322,7 @@ mod tests {
             &[0x09, 0x02],
             &Inputs {
                 snapshot: &s,
-                dtcs: &d,
+                dtcs: Some(&d),
                 vin: &vin,
             },
         ));
@@ -315,7 +338,7 @@ mod tests {
         let vin = *DEFAULT_VIN;
         let inputs = Inputs {
             snapshot: &s,
-            dtcs: &d,
+            dtcs: Some(&d),
             vin: &vin,
         };
         assert!(matches!(
@@ -324,5 +347,63 @@ mod tests {
         ));
         let r = respond(handle_physical(&[0x22, 0xF1, 0x90], &inputs));
         assert_eq!(r.as_slice(), &[0x7F, 0x22, 0x11]);
+    }
+
+    /// One request may ask for up to six PIDs; unsupported ones are skipped.
+    #[test]
+    fn mode01_answers_every_requested_pid() {
+        let s = snapshot();
+        let inputs = Inputs {
+            snapshot: &s,
+            dtcs: None,
+            vin: DEFAULT_VIN,
+        };
+        let r = respond(handle(&[0x01, 0x0C, 0x0A, 0x0D, 0x05], &inputs));
+        assert_eq!(
+            r.as_slice(),
+            &[0x41, 0x0C, 0x2E, 0xE0, 0x0D, 100, 0x05, 125]
+        );
+    }
+
+    /// Without a live ECU a clear is refused and nothing is queued.
+    #[test]
+    fn mode04_refused_while_link_is_down() {
+        let s = SensorSnapshot::default();
+        let inputs = Inputs {
+            snapshot: &s,
+            dtcs: None,
+            vin: DEFAULT_VIN,
+        };
+        let r = respond(handle(&[0x04], &inputs));
+        assert_eq!(r.as_slice(), &[0x7F, 0x04, 0x22]);
+    }
+
+    /// Unknown DTCs must not be reported as "no faults".
+    #[test]
+    fn mode03_unknown_dtcs_are_not_zero_faults() {
+        let s = snapshot();
+        let inputs = Inputs {
+            snapshot: &s,
+            dtcs: None,
+            vin: DEFAULT_VIN,
+        };
+        assert!(matches!(handle(&[0x03], &inputs), Outcome::Silence));
+        assert!(matches!(handle(&[0x01, 0x01], &inputs), Outcome::Silence));
+        let r = respond(handle_physical(&[0x03], &inputs));
+        assert_eq!(r.as_slice(), &[0x7F, 0x03, 0x22]);
+    }
+
+    /// A known-empty list is a positive answer, physically addressed too.
+    #[test]
+    fn mode03_physical_reports_no_faults() {
+        let s = snapshot();
+        let d = dtcs(&[]);
+        let inputs = Inputs {
+            snapshot: &s,
+            dtcs: Some(&d),
+            vin: DEFAULT_VIN,
+        };
+        let r = respond(handle_physical(&[0x03], &inputs));
+        assert_eq!(r.as_slice(), &[0x43, 0x00]);
     }
 }

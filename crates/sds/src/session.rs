@@ -18,10 +18,12 @@
 //! }
 //! ```
 
+use hardware_commands::Command;
+
 use crate::frame::Frame;
 use crate::services::{
-    nrc, POSITIVE_OFFSET, SID_NEGATIVE_RESPONSE, SID_READ_DATA_BY_LOCAL_ID, SID_READ_DTC_BY_STATUS,
-    SID_START_COMMUNICATION,
+    nrc, ReadDataByLocalId, ReadDtcsByStatus, StartCommunication, POSITIVE_OFFSET,
+    SID_NEGATIVE_RESPONSE,
 };
 use crate::{ECU_ADDR, TESTER_ADDR};
 
@@ -43,12 +45,16 @@ pub enum SessionEvent<'a> {
     Connected { key_bytes: &'a [u8] },
     /// Positive response to ReadDataByLocalIdentifier: `lid`, data area.
     SensorData { lid: u8, data: &'a [u8] },
-    /// Positive response to readDTCByStatus; payload starts at SID 0x58.
-    DtcData { payload: &'a [u8] },
-    /// Some other positive response (TesterPresent ack etc.).
+    /// Positive response to [`ReadDtcsByStatus`]: everything after the SID,
+    /// ready for its `decode`.
+    DtcData { data: &'a [u8] },
+    /// Some other positive response (e.g. to clearDiagnosticInformation).
     OtherPositive { sid: u8, payload: &'a [u8] },
     /// ECU asks us to retry (NRC 0x21/0x23) — back off, don't tear down.
     Busy,
+    /// Request accepted, the real response is still to come (NRC 0x78).
+    /// Keep listening, do not send anything.
+    Pending,
     /// Hard negative response — caller should treat request as failed.
     Rejected { sid: u8, nrc: u8 },
     /// Frame not addressed to us / unparseable in context.
@@ -118,6 +124,7 @@ impl Session {
             let code = payload.get(2).copied().unwrap_or(0);
             return match code {
                 nrc::BUSY_REPEAT_REQUEST | nrc::ROUTINE_NOT_COMPLETE => SessionEvent::Busy,
+                nrc::RESPONSE_PENDING => SessionEvent::Pending,
                 _ => SessionEvent::Rejected {
                     sid: req_sid,
                     nrc: code,
@@ -125,14 +132,14 @@ impl Session {
             };
         }
 
-        if sid == SID_START_COMMUNICATION + POSITIVE_OFFSET {
+        if sid == StartCommunication::OPCODE + POSITIVE_OFFSET {
             self.state = SessionState::Connected;
             return SessionEvent::Connected {
                 key_bytes: &payload[1..],
             };
         }
 
-        if sid == SID_READ_DATA_BY_LOCAL_ID + POSITIVE_OFFSET {
+        if sid == ReadDataByLocalId::OPCODE + POSITIVE_OFFSET {
             if let Some(&lid) = payload.get(1) {
                 return SessionEvent::SensorData {
                     lid,
@@ -141,8 +148,10 @@ impl Session {
             }
         }
 
-        if sid == SID_READ_DTC_BY_STATUS + POSITIVE_OFFSET {
-            return SessionEvent::DtcData { payload };
+        if sid == ReadDtcsByStatus::OPCODE + POSITIVE_OFFSET {
+            return SessionEvent::DtcData {
+                data: &payload[1..],
+            };
         }
 
         SessionEvent::OtherPositive {
@@ -217,6 +226,14 @@ mod tests {
         );
     }
 
+    /// NRC 0x78 announces a later answer, it is not a refusal.
+    #[test]
+    fn response_pending_is_not_a_rejection() {
+        let mut s = Session::new();
+        let pending = frame(TESTER_ADDR, ECU_ADDR, &[0x7F, 0x14, 0x78]);
+        assert_eq!(s.on_frame(&pending), SessionEvent::Pending);
+    }
+
     #[test]
     fn timeouts_kill_session() {
         let mut s = Session::new();
@@ -233,7 +250,7 @@ mod tests {
         s.sent_init();
         s.on_timeout();
         s.on_timeout();
-        let f = frame(TESTER_ADDR, ECU_ADDR, &[0x7E, 0x01]); // TesterPresent ack
+        let f = frame(TESTER_ADDR, ECU_ADDR, &[0x54]); // clear-DTC ack
         s.on_frame(&f);
         assert!(!s.on_timeout());
         assert!(!s.on_timeout());

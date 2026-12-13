@@ -10,8 +10,8 @@
 // chosen to avoid every ESP32-C3 pin with side effects (GPIO2/8/9 strapping,
 // GPIO18/19 USB D-/D+):
 //
-//   GPIO4  UART1 TX → L9637D pin 4 (TX)     K-Line
-//   GPIO5  UART1 RX ← L9637D pin 1 (RX)     K-Line
+//   GPIO4  UART1 TX → TLIN1027 pin 4 (TXD)  K-Line
+//   GPIO5  UART1 RX ← TLIN1027 pin 1 (RXD)  K-Line
 //   GPIO6  TWAI TX  → SN65HVD230 pin 1 (D)  CAN
 //   GPIO7  TWAI RX  ← SN65HVD230 pin 4 (R)  CAN
 //   GPIO3  status LED (rev A board, active high; unused on DevKitM-1)
@@ -26,10 +26,14 @@ pub mod console {
     pub const GW_IP: &str = "192.168.4.1";
     /// HTTP port.
     pub const PORT: u16 = 80;
-    // NOTE: the AP is currently OPEN (no WPA2) because the esp-radio
-    // AccessPointConfig password API needs verifying on real hardware first.
-    // TODO(M3): add `.with_password()` + auth method once confirmed, then
-    // consider an auto-off timer for street use (docs/05-tunables.md).
+    /// TUNE: WPA2 passphrase, 8 to 63 characters. This default is public;
+    /// change it before street use (docs/05-tunables.md).
+    pub const PASSWORD: &str = "vstrom-gw-sds";
+
+    const _: () = assert!(
+        PASSWORD.len() >= 8 && PASSWORD.len() <= 63,
+        "WPA2 passphrases are 8 to 63 characters long"
+    );
 }
 
 /// TUNE: reported VIN (mode 09 PID 02). Replace with the bike's real VIN —

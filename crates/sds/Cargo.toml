@@ -6,6 +6,7 @@ license.workspace = true
 description = "Suzuki SDS (KWP2000 / ISO 14230 over K-Line) client codec — no_std, sans-io, host-testable"
 
 [dependencies]
+hardware-commands = "0.1.0"
 
 [lints]
 workspace = true

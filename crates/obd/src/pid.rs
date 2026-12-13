@@ -82,14 +82,18 @@ fn temp_byte(t_c: i16) -> u8 {
 /// Encode mode 01 PID data from the snapshot.
 /// Returns `None` for unsupported PIDs → the server sends no response,
 /// which is the correct behaviour on a functional request.
-pub fn encode(pid: u8, snap: &SensorSnapshot, mil_on: bool, dtc_count: u8) -> Option<PidData> {
+///
+/// `dtc_count` is `None` while the stored DTCs are unknown; PID 0x01 is then
+/// left unanswered rather than claiming "no faults".
+pub fn encode(pid: u8, snap: &SensorSnapshot, dtc_count: Option<u8>) -> Option<PidData> {
     match pid {
         0x00 | 0x20 | 0x40 => Some(PidData::four(supported_bitmap(pid))),
         0x01 => {
             // Byte A: MIL bit 7 + DTC count (0..=127). B..D: monitor
             // status — report "no monitors supported" (all zero) which is
             // legal for a non-OBD vehicle.
-            let a = ((mil_on as u8) << 7) | dtc_count.min(0x7F);
+            let count = dtc_count?;
+            let a = (u8::from(count > 0) << 7) | count.min(0x7F);
             Some(PidData::four([a, 0x00, 0x00, 0x00]))
         }
         0x05 => Some(PidData::one(temp_byte(snap.ect_c))),
@@ -161,38 +165,39 @@ mod tests {
 
     #[test]
     fn rpm_encoding() {
-        let d = encode(0x0C, &snap(), false, 0).unwrap();
+        let d = encode(0x0C, &snap(), Some(0)).unwrap();
         // 4620 rpm * 4 = 18480 = 0x4830.
         assert_eq!(d.as_slice(), &[0x48, 0x30]);
     }
 
     #[test]
     fn coolant_and_iat_offset() {
-        assert_eq!(encode(0x05, &snap(), false, 0).unwrap().as_slice(), &[130]);
-        assert_eq!(encode(0x0F, &snap(), false, 0).unwrap().as_slice(), &[65]);
+        assert_eq!(encode(0x05, &snap(), Some(0)).unwrap().as_slice(), &[130]);
+        assert_eq!(encode(0x0F, &snap(), Some(0)).unwrap().as_slice(), &[65]);
     }
 
     #[test]
     fn speed_passthrough() {
-        assert_eq!(encode(0x0D, &snap(), false, 0).unwrap().as_slice(), &[88]);
+        assert_eq!(encode(0x0D, &snap(), Some(0)).unwrap().as_slice(), &[88]);
     }
 
     #[test]
     fn mil_and_dtc_count() {
-        let d = encode(0x01, &snap(), true, 2).unwrap();
+        let d = encode(0x01, &snap(), Some(2)).unwrap();
         assert_eq!(d.as_slice()[0], 0x82);
-        let d = encode(0x01, &snap(), false, 0).unwrap();
+        let d = encode(0x01, &snap(), Some(0)).unwrap();
         assert_eq!(d.as_slice()[0], 0x00);
+        assert!(encode(0x01, &snap(), None).is_none());
     }
 
     #[test]
     fn voltage_millivolts() {
-        let d = encode(0x42, &snap(), false, 0).unwrap();
+        let d = encode(0x42, &snap(), Some(0)).unwrap();
         assert_eq!(d.as_slice(), &14_200u16.to_be_bytes());
     }
 
     #[test]
     fn unsupported_pid_is_none() {
-        assert!(encode(0x0A, &snap(), false, 0).is_none());
+        assert!(encode(0x0A, &snap(), Some(0)).is_none());
     }
 }

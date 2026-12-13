@@ -235,7 +235,10 @@ impl Decoder {
 
 #[cfg(test)]
 mod tests {
+    extern crate std;
+
     use super::*;
+    use std::vec::Vec;
 
     /// Captured SDS request: ReadDataByLocalIdentifier(0x08).
     const READ_ALL: &[u8] = &[0x80, 0x12, 0xF1, 0x02, 0x21, 0x08, 0xAE];
@@ -272,39 +275,15 @@ mod tests {
         assert_eq!(f.len(), 4 + 100 + 1);
     }
 
-    fn decode_all(bytes: &[u8]) -> Option<(u8, u8, alloc_free_vec::Vec)> {
+    /// Decode the first frame in `bytes` as `(target, source, payload)`.
+    fn decode_all(bytes: &[u8]) -> Option<(u8, u8, Vec<u8>)> {
         let mut d = Decoder::new();
         for &b in bytes {
             if let Ok(Some(f)) = d.push(b) {
-                let mut v = alloc_free_vec::Vec::new();
-                v.extend(f.payload);
-                return Some((f.target, f.source, v));
+                return Some((f.target, f.source, f.payload.to_vec()));
             }
         }
         None
-    }
-
-    /// Tiny fixed-capacity vec so tests stay no_std-compatible in spirit.
-    mod alloc_free_vec {
-        pub struct Vec {
-            pub buf: [u8; 255],
-            pub len: usize,
-        }
-        impl Vec {
-            pub fn new() -> Self {
-                Self {
-                    buf: [0; 255],
-                    len: 0,
-                }
-            }
-            pub fn extend(&mut self, s: &[u8]) {
-                self.buf[self.len..self.len + s.len()].copy_from_slice(s);
-                self.len += s.len();
-            }
-            pub fn as_slice(&self) -> &[u8] {
-                &self.buf[..self.len]
-            }
-        }
     }
 
     #[test]

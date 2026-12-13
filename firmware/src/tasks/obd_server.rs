@@ -5,11 +5,11 @@
 
 use embassy_time::{with_timeout, Duration, Timer};
 use embedded_can::{Frame as _, Id, StandardId};
-use esp_hal::twai::{EspTwaiFrame, Twai};
+use esp_hal::twai::{EspTwaiError, EspTwaiFrame, Twai};
 use esp_hal::Async;
-use obd::isotp::{self, FcFlag, Tx};
+use obd::ids;
+use obd::isotp::{self, CanData, FcFlag, FlowControl, Tx};
 use obd::server::{self, Inputs, Outcome, Response};
-use obd::{ids, PADDING};
 use portable_atomic::Ordering;
 
 use crate::config;
@@ -36,9 +36,14 @@ pub async fn obd_server(mut twai: Twai<'static, Async>, state: &'static SharedSt
         let frame = match twai.receive_async().await {
             Ok(f) => f,
             Err(e) => {
-                log::debug!("twai rx error: {e:?}");
-                // Bus-off recovery is handled by the driver/peripheral;
-                // brief pause avoids a hot error loop with no bus attached.
+                log::warn!("twai rx error: {e:?}");
+                // The controller leaves bus-off only after a restart plus
+                // 128 × 11 idle bits (≈3 ms), which the pause below covers.
+                if matches!(e, EspTwaiError::BusOff) {
+                    twai = twai.stop().start();
+                }
+
+                // Errors return immediately: the pause lets other tasks run.
                 Timer::after(Duration::from_millis(50)).await;
                 continue;
             }
@@ -64,7 +69,7 @@ pub async fn obd_server(mut twai: Twai<'static, Async>, state: &'static SharedSt
         let dtcs = state.dtcs().await;
         let inputs = Inputs {
             snapshot: &snapshot,
-            dtcs: &dtcs,
+            dtcs: dtcs.as_ref(),
             vin: config::VIN,
         };
         let outcome = if physical {
@@ -98,67 +103,60 @@ async fn transmit(twai: &mut Twai<'static, Async>, response: &Response) -> Resul
         return Ok(());
     }
 
-    // Multi-frame: wait for the tester's FlowControl on 0x7E0.
-    let fc = with_timeout(Duration::from_millis(FLOW_CONTROL_TIMEOUT_MS), async {
-        loop {
-            let Ok(frame) = twai.receive_async().await else {
-                continue;
-            };
-            if standard_id_of(&frame) != Some(ids::OBD_PHYSICAL_REQ) {
-                continue;
-            }
-            if let Some(fc) = isotp::parse_flow_control(frame.data()) {
-                return fc;
-            }
-        }
-    })
-    .await
-    .map_err(|_| ())?;
-
-    match fc.flag {
-        FcFlag::ContinueToSend => {}
-        // Wait/Overflow: bail out; the tester will re-request. Handling
-        // FC-Wait chains is not worth it for a 20-byte VIN.
-        FcFlag::Wait | FcFlag::Overflow => return Err(()),
-    }
-
+    let mut fc = wait_flow_control(twai).await?;
     let mut in_block = 0u8;
     while let Some(cf) = tx.next_cf() {
+        // block_size 0 = send everything without further FlowControl.
+        if fc.block_size != 0 && in_block == fc.block_size {
+            fc = wait_flow_control(twai).await?;
+            in_block = 0;
+        }
+
         if fc.st_min_ms > 0 {
             Timer::after(Duration::from_millis(fc.st_min_ms as u64)).await;
         }
+
         send_frame(twai, &cf).await?;
-        in_block += 1;
-        // block_size 0 = send everything without further FlowControl.
-        if fc.block_size != 0 && in_block >= fc.block_size {
-            in_block = 0;
-            with_timeout(Duration::from_millis(FLOW_CONTROL_TIMEOUT_MS), async {
-                loop {
-                    let Ok(frame) = twai.receive_async().await else {
-                        continue;
-                    };
-                    if standard_id_of(&frame) != Some(ids::OBD_PHYSICAL_REQ) {
-                        continue;
-                    }
-                    if let Some(fc) = isotp::parse_flow_control(frame.data()) {
-                        if fc.flag == FcFlag::ContinueToSend {
-                            return;
-                        }
-                    }
-                }
-            })
-            .await
-            .map_err(|_| ())?;
-        }
+        in_block = in_block.wrapping_add(1);
     }
+
     Ok(())
 }
 
-async fn send_frame(twai: &mut Twai<'static, Async>, data: &[u8; 8]) -> Result<(), ()> {
-    // ISO 15765-4: always transmit full 8-byte frames (data is pre-padded
-    // by the isotp module; PADDING referenced here to keep the invariant
-    // obvious).
-    let _ = PADDING;
+/// Wait for the tester's "continue to send" FlowControl on 0x7E0.
+///
+/// # Errors
+///
+/// Gives up on a timeout, on a CAN error and on FC Wait/Overflow; the tester
+/// will simply re-request. CAN errors must end the wait: bus-off is reported
+/// without ever suspending, so retrying here would starve every other task.
+async fn wait_flow_control(twai: &mut Twai<'static, Async>) -> Result<FlowControl, ()> {
+    let flow_control = async {
+        loop {
+            let frame = twai.receive_async().await.map_err(|_| ())?;
+            if standard_id_of(&frame) != Some(ids::OBD_PHYSICAL_REQ) {
+                continue;
+            }
+
+            if let Some(fc) = isotp::parse_flow_control(frame.data()) {
+                return Ok(fc);
+            }
+        }
+    };
+
+    let fc = with_timeout(Duration::from_millis(FLOW_CONTROL_TIMEOUT_MS), flow_control)
+        .await
+        .map_err(|_| ())??;
+
+    match fc.flag {
+        FcFlag::ContinueToSend => Ok(fc),
+        FcFlag::Wait | FcFlag::Overflow => Err(()),
+    }
+}
+
+/// Send one frame as 0x7E8. The isotp module has already padded it to the
+/// full 8 bytes ISO 15765-4 asks for.
+async fn send_frame(twai: &mut Twai<'static, Async>, data: &CanData) -> Result<(), ()> {
     let frame = EspTwaiFrame::new(response_id(), data).ok_or(())?;
     twai.transmit_async(&frame).await.map_err(|e| {
         log::debug!("twai tx error: {e:?}");

@@ -1,11 +1,11 @@
-//! Wi-Fi debug console: open AP + tiny hand-rolled HTTP server.
+//! Wi-Fi debug console: WPA2 AP + tiny hand-rolled HTTP server.
 //!
 //! Connect to the `vstrom-gw` AP and open http://192.168.4.1/
 //!
 //! Endpoints:
 //! * `GET /`           — live dashboard (self-refreshing HTML)
 //! * `GET /state.json` — current snapshot, DTCs, stats
-//! * `GET /log.txt`    — raw K-Line frame ring buffer (hex)
+//! * `GET /log.txt`    — raw K-Line frame ring buffer (frame number, ms, hex)
 //!
 //! Deliberately not a framework: a scan tool serves three static-ish routes;
 //! plain `TcpSocket` keeps the dependency surface (and blind-build risk) low.
@@ -19,6 +19,7 @@ use embassy_net::{IpListenEndpoint, Runner, Stack};
 use embassy_time::{Duration, Timer};
 use embedded_io_async::Write as _;
 use portable_atomic::Ordering;
+use sds::dtc::DtcList;
 
 use crate::config::console as cfg;
 use crate::state::{Dir, SharedState};
@@ -160,7 +161,7 @@ async fn serve_state(
     let _ = write!(
         body,
         "{{\"link\":{},\"valid\":{},\"rpm\":{},\"speed_kmh\":{},\"ect_c\":{},\"iat_c\":{},\
-         \"tps_pct\":{},\"iap_kpa\":{},\"baro_kpa\":{},\"batt_mv\":{},\"gear\":{},\"dtcs\":[",
+         \"tps_pct\":{},\"iap_kpa\":{},\"baro_kpa\":{},\"batt_mv\":{},\"gear\":{},\"dtcs\":",
         state.link_up(),
         snap.valid,
         snap.rpm,
@@ -173,16 +174,10 @@ async fn serve_state(
         snap.batt_mv,
         snap.gear,
     );
-    for (i, d) in dtcs.iter().enumerate() {
-        let (letter, dg) = d.display();
-        if i > 0 {
-            let _ = write!(body, ",");
-        }
-        let _ = write!(body, "\"{}{}{}{}{}\"", letter, dg[0], dg[1], dg[2], dg[3]);
-    }
+    write_dtcs(&mut body, dtcs.as_ref());
     let _ = write!(
         body,
-        "],\"stats\":{{\"polls_ok\":{},\"sds_errors\":{},\"reinits\":{},\"obd_rx\":{},\"obd_tx\":{}}}}}",
+        ",\"stats\":{{\"polls_ok\":{},\"sds_errors\":{},\"reinits\":{},\"obd_rx\":{},\"obd_tx\":{}}}}}",
         state.stats.sds_polls_ok.load(Ordering::Relaxed),
         state.stats.sds_errors.load(Ordering::Relaxed),
         state.stats.sds_reinits.load(Ordering::Relaxed),
@@ -194,23 +189,46 @@ async fn serve_state(
     socket.write_all(body.as_bytes()).await
 }
 
+/// Append the DTCs as a JSON array of codes, or `null` while unknown.
+fn write_dtcs(body: &mut heapless::String<1024>, dtcs: Option<&DtcList>) {
+    let Some(dtcs) = dtcs else {
+        let _ = write!(body, "null");
+        return;
+    };
+
+    let _ = write!(body, "[");
+    for (i, d) in dtcs.iter().enumerate() {
+        let (letter, dg) = d.display();
+        let comma = if i > 0 { "," } else { "" };
+        let _ = write!(
+            body,
+            "{comma}\"{letter}{:X}{:X}{:X}{:X}\"",
+            dg[0], dg[1], dg[2], dg[3]
+        );
+    }
+
+    let _ = write!(body, "]");
+}
+
 async fn serve_log(
     socket: &mut TcpSocket<'_>,
     state: &'static SharedState,
 ) -> Result<(), TcpError> {
     write_head(socket, "text/plain").await?;
-    // Copy entries out under the lock, then write without holding it.
+    // Format each entry under the lock, then write without holding it. The
+    // poller keeps logging meanwhile: overwritten frames show up as gaps in
+    // the frame numbers.
     let mut line = heapless::String::<256>::new();
-    let count = { state.frame_log.lock().await.iter().count() };
-    for idx in 0..count {
+    let frames = state.frame_log.lock().await.held();
+    for n in frames {
         line.clear();
         {
             let log = state.frame_log.lock().await;
-            let Some(e) = log.iter().nth(idx) else {
+            let Some(e) = log.get(n) else {
                 continue;
             };
             let dir = if e.dir == Dir::Tx { "TX" } else { "RX" };
-            let _ = write!(line, "{:>10} {} ", e.at_ms, dir);
+            let _ = write!(line, "{n:>8} {:>10} {dir} ", e.at_ms);
             for b in &e.data[..(e.len as usize).min(64)] {
                 let _ = write!(line, "{b:02X} ");
             }
@@ -245,7 +263,7 @@ async function tick(){
    ['Coolant',s.ect_c+' &deg;C'],['Intake air',s.iat_c+' &deg;C'],['TPS',s.tps_pct+' %'],
    ['IAP',s.iap_kpa+' kPa'],['Baro',s.baro_kpa+' kPa'],['Battery',(s.batt_mv/1000).toFixed(2)+' V']];
   document.getElementById('t').innerHTML=rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
-  document.getElementById('dtcs').textContent=s.dtcs.length?s.dtcs.join(', '):'none';
+  document.getElementById('dtcs').textContent=!s.dtcs?'unknown':s.dtcs.length?s.dtcs.join(', '):'none';
   const st=s.stats;
   document.getElementById('stats').textContent=
    `polls ${st.polls_ok} / errors ${st.sds_errors} / reinits ${st.reinits} / OBD ${st.obd_rx}→${st.obd_tx}`;

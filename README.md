@@ -6,7 +6,7 @@ WingMan Pro can read live data from it.
 
 ```
 Suzuki ECU ── K-Line/SDS ── [ESP32-C3 gateway] ── CAN/OBD-II ── WingMan Pro
-                             continuous ~10 Hz      answered from cache
+                             continuous 6–7 Hz      answered from cache
                              background polling      in <5 ms
 ```
 
@@ -20,6 +20,12 @@ Suzuki ECU ── K-Line/SDS ── [ESP32-C3 gateway] ── CAN/OBD-II ── 
 | `hardware/` | Netlist, BOM, wiring ground truth for the rev A PCB |
 | `case/` | Parametric OpenSCAD enclosure |
 | `docs/` | Plan, protocol notes, tunables index, bring-up checklist |
+
+## Prototype
+
+![Illustration of the bench prototype on perfboard: an ESP32-C3-DevKitM-1 wired to a TLIN1027 K-Line transceiver and an SN65HVD230 CAN module, powered from the bike's 12 V through a fuse, a diode and a 3.3 V buck converter, with screw terminals to the bike and WingMan OBD2 connectors](hardware/prototype.svg)
+
+This layout is illustrative and not verified hardware; [hardware/README.md](hardware/README.md) is the authority for wiring.
 
 ## Build
 

@@ -1,0 +1,6 @@
+# Pinned so that a new clippy release cannot break `task ci` on its own.
+# Also applies to firmware/, which needs the riscv32imc target.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+targets = ["riscv32imc-unknown-none-elf"]

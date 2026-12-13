@@ -34,10 +34,10 @@ K-line-to-CAN project):
 | StartCommunication | `81 12 F1 81 05` |
 | Read all sensors (LID 0x08) | `80 12 F1 02 21 08 AE` |
 
-Services used: `0x21` readDataByLocalIdentifier, `0x3E` testerPresent,
+Services used: `0x21` readDataByLocalIdentifier,
 `0x18` readDTCByStatus, `0x14` clearDiagnosticInformation.
 
-Keep-alive: continuous ~10 Hz polling keeps the session alive (P3max = 5 s).
+Keep-alive: continuous 6–7 Hz polling keeps the session alive (P3max = 5 s).
 
 ## LID 0x08 sensor block — byte map (LOW CONFIDENCE)
 
@@ -61,6 +61,8 @@ table + `SdsLayout::DL650A_L7`.**
 ### M1 verification procedure
 
 1. Flash dev rig, connect to bike, ignition on (engine off first).
+   A block too short for the layout is rejected as a whole (serial log:
+   `sensor block too short for LAYOUT`); set fields it lacks to `None`.
 2. Watch `/log.txt` on the console: capture several full `61 08` responses
    at known conditions (cold engine, ignition-on RPM 0; idle ~1300 rpm;
    blip throttle; roll in 1st gear).
@@ -70,7 +72,7 @@ table + `SdsLayout::DL650A_L7`.**
    with a real captured frame, replace this table with confirmed values.
 
 If LID 0x08 is rejected (7F 21 …): sweep LIDs 0x00–0x10 with
-`Requests::read_local_id` and log everything.
+`Requests::encode(&ReadDataByLocalId { lid }, ..)` and log everything.
 
 ## DTCs
 

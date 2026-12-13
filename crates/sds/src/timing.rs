@@ -21,22 +21,30 @@ pub const FAST_INIT_HIGH_MS: u64 = 25;
 /// TUNE: raise if the logger shows responses arriving but being discarded.
 pub const RESPONSE_TIMEOUT_MS: u64 = 300;
 
+/// Total time allowed for the real response once the ECU has answered
+/// "response pending" (NRC 0x78), counted from the request.
+pub const PENDING_TIMEOUT_MS: u64 = 5_000;
+
 /// P3: min time between end of ECU response and our next request.
 /// Spec minimum is 55 ms.
 pub const INTER_REQUEST_GAP_MS: u64 = 60;
 
-/// How often the poller refreshes the full sensor block.
-/// One request/response cycle is ≈60–80 ms at 10.4 kbaud, so 100 ms gives
-/// ~10 Hz with margin.
+/// Lower bound for one sensor poll cycle, request to request.
 ///
-/// TUNE: lower towards 80 ms for snappier data, raise if the ECU starts
-/// answering with BusyRepeatRequest (NRC 0x21).
+/// On the wire a cycle takes longer anyway: ≈63 ms of bytes at 10.4 kbaud,
+/// ≈25 ms ECU reply delay and [`INTER_REQUEST_GAP_MS`], so ≈150 ms or 6–7 Hz.
+/// The steady polling also keeps the session alive (P3max is 5000 ms).
+///
+/// TUNE: raise above 150 ms if the ECU starts answering with
+/// BusyRepeatRequest (NRC 0x21).
 pub const POLL_INTERVAL_MS: u64 = 100;
 
-/// The KWP session dies if the ECU hears nothing for P3max (5000 ms).
-/// Continuous polling keeps it alive implicitly; this is the fallback
-/// TesterPresent interval used when polling is paused.
-pub const TESTER_PRESENT_INTERVAL_MS: u64 = 1_500;
+/// How long a sensor snapshot may be served after it was read. Older data is
+/// reported as invalid, whatever the session state says.
+///
+/// TUNE: must stay above a few poll cycles, so that one lost response does
+/// not blank the live data.
+pub const SNAPSHOT_MAX_AGE_MS: u64 = 1_000;
 
 /// How often the poller asks for DTCs (they change rarely).
 pub const DTC_POLL_INTERVAL_MS: u64 = 5_000;

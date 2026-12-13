@@ -18,13 +18,14 @@ J1 (screw terminal, from OBD2 male pigtail)      J2 (screw terminal, to OBD2 fem
            │       │   │      │  U4  │3.3V      │  │
         R1(510Ω)   │   │      │ buck ├──┬─▶ U1 ESP32-C3-WROOM-02
            │       ▼   ▼      └──────┘  │       │  │
-   +12V────┴──▶ U2 L9637D ◀── UART1 ────┘   U3 SN65HVD230
+   +12V────┴──▶ U2 TLIN1027 ◀─ UART1 ───┘   U3 SN65HVD230
    (VS pin)        (K-line)  GPIO4/5        (CAN, GPIO6/7)
 ```
 
 ## Pin-accurate wiring
 
-Pin numbers verified against: ST L9637 datasheet (SO-8), Espressif
+Pin numbers verified against: TI TLIN1027-Q1 (SLLSF58B) and ST L9637
+datasheets (SO-8), Espressif
 ESP32-C3-WROOM-02 datasheet v1.7, TI SN65HVD230 datasheet.
 
 ### U1 — ESP32-C3-WROOM-02-N4 (18-pin module)
@@ -50,20 +51,31 @@ ESP32-C3-WROOM-02 datasheet v1.7, TI SN65HVD230 datasheet.
 | 17 | IO1 | — |
 | 18 | IO0 | — |
 
-### U2 — L9637D (SO-8) — K-Line transceiver
+### U2 — TLIN1027DRQ1 (SOIC-8) — K-Line transceiver
 
-VCC range 3–7 V per datasheet → runs directly on 3.3 V, no level shifting.
+Alternative without any board change: ST **E-L9637D** (tape and reel:
+E-L9637D013TR). Both have RX, TX, GND, K and supply on the same pins; the
+other three pins are wired so that they suit either part. The plain order code
+`L9637D` is obsolete.
 
-| Pin | Name | Connects to |
-|----:|------|-------------|
-| 1 | RX | `SDS_RX` → U1 pin 4 |
-| 2 | LO | n.c. (L-line comparator unused) |
-| 3 | VCC | +3V3, C4 100nF to GND |
-| 4 | TX | `SDS_TX` ← U1 pin 3 |
-| 5 | GND | GND |
-| 6 | K | `KLINE`: J1 pin 3, R1 510 Ω → +12V_PROT, D4 SMAJ18CA → GND |
-| 7 | VS | +12V_PROT, C5 100nF to GND |
-| 8 | LI | tie to +12V_PROT (unused comparator input, must not float) |
+| Pin | TLIN1027 | L9637D | Connects to |
+|----:|----------|--------|-------------|
+| 1 | RXD | RX | `SDS_RX` → U1 pin 4, R7 10k → +3V3 (open-drain output) |
+| 2 | EN | LO | `SDS_EN`: R11 10k → +3V3 (TLIN1027 always in normal mode) |
+| 3 | NC | VCC | +3V3, C4 100nF to GND (only the L9637D uses it) |
+| 4 | TXD | TX | `SDS_TX` ← U1 pin 3, R12 10k → +3V3 |
+| 5 | GND | GND | GND |
+| 6 | LIN | K | `KLINE`: J1 pin 3, R1 510 Ω → +12V_PROT, D4 SMAJ18CA → GND |
+| 7 | VSUP | VS | +12V_PROT, C5 100nF to GND |
+| 8 | NC | LI | +12V_PROT (the L9637D comparator input must not float) |
+
+R12 matters: the TLIN1027 pulls TXD down internally, so without it K would be
+held low while U1 boots. On the L9637D the three pull-ups only add to the
+built-in ones.
+
+Do not substitute a regular LIN transceiver such as the TLIN1029 or TLIN2029:
+they release the bus if TXD stays low too long (TLIN2029A: 20 ms minimum), and
+fast init needs 25 ms. This also rules out TI's TLIN2029EVM board as shipped.
 
 R1 = 510 Ω is the ISO 9141 tester-side pull-up (datasheet application
 circuit). Dissipation while K is low ≈ 0.28 W → 1206 size, 0.5 W rating.
@@ -90,13 +102,13 @@ shows errors. D5 = PESD2CAN ESD clamp across CANH/CANL.
 
 ```
 J1.1 (+12V, ignition-switched via OBD pin 16)
- └─ F1 polyfuse 2A (1812)
+ └─ F1 polyfuse 1.85A/33V (2920)
      └─ D1 SS34 (reverse polarity, SMA)
          └─ +12V_PROT node:
-             ├─ D2 SMBJ33A TVS → GND (clamps load dump)
+             ├─ D2 SMBJ20A TVS → GND (clamps load dump at 32.4 V)
              ├─ C1 100 µF/50 V + C2 100 nF → GND
              ├─ U4 pin 1 (Vin)
-             ├─ U2 pin 7 (VS) + pin 8 (LI)
+             ├─ U2 pin 7 (VSUP) + pin 8
              ├─ R1 (K-line pull-up)
              └─ J2.1 (+12V out to WingMan)
 ```
@@ -110,7 +122,7 @@ plus the TVS covers motorcycle transients.
 
 GCT USB4105 or any USB 2.0 type-C receptacle. D+ → IO19, D− → IO18,
 R9/R10 5.1 kΩ CC1/CC2 → GND, shield → GND. **VBUS is left unconnected** —
-the board is always powered from the 12 V side (the L9637D needs VS anyway);
+the board is always powered from the 12 V side (U2 needs it anyway);
 this avoids any 5 V back-feed path. Bench flashing: 12 V PSU on, then USB.
 
 ### External pigtails (off-board)

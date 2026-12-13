@@ -3,6 +3,21 @@
 version = 4
 
 [[package]]
+name = "hardware-commands"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2dc68ed8976f1d2126cce56b54f2ce99f6ece441ee4ea31ff1801e5c331112f3"
+dependencies = [
+ "hardware-registers",
+]
+
+[[package]]
+name = "hardware-registers"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f6b7a0672de33183ac8ab7ba2c3be881a8e35cada29636a08f3bc76680085188"
+
+[[package]]
 name = "obd"
 version = "0.1.0"
 dependencies = [
@@ -12,3 +27,6 @@ dependencies = [
 [[package]]
 name = "sds"
 version = "0.1.0"
+dependencies = [
+ "hardware-commands",
+]
