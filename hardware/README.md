@@ -2,7 +2,7 @@
 
 The circuit lives in the KiCad 9 project [`kicad/`](kicad/), with a
 [PDF of the schematic](kicad/gateway-schematic.pdf). The tables below explain it
-pin by pin, and `BOM.csv` lists the parts. If they ever disagree, stop and check
+pin by pin, `BOM.csv` lists the parts and `placement.csv` their positions. If they ever disagree, stop and check
 against the datasheets.
 
 **Status: ERC and DRC clean, but not built or tested.** The tracks were placed
@@ -177,7 +177,7 @@ wires of J5 carry no backup supply.
 ```
 J1.1 (+12V, ignition-switched via OBD pin 16)
  └─ F1 polyfuse 1.85A/33V (2920)
-     └─ D1 SS34 (reverse polarity, SMA)
+     └─ D1 B340A (reverse polarity, SMA)
          └─ +12V_PROT node:
              ├─ D2 SMBJ20A TVS → GND (clamps load dump at 32.4 V)
              ├─ C1 100 µF/50 V + C2 100 nF → GND
@@ -238,14 +238,29 @@ Checked against [AISLER's ENIG rules](https://community.aisler.net/t/2-layer-hd-
 
 ## Ordering
 
-1. Work through the checklist below.
-2. Upload `kicad/gateway.kicad_pcb` to the assembly service. AISLER reads KiCad
-   files directly; for other services, export Gerbers, drill files and a placement
-   file from KiCad.
-3. Compare every part the service picks with `BOM.csv`. Parts without an MPN are
-   generic; the voltage and power ratings in the list still apply.
-4. U5 and U6 have pads underneath and need reflow soldering. J1, J2 and U4 are
-   leaded and easy to solder by hand if the service leaves them out.
+Work through the checklist below first.
+
+| Service | Upload |
+|---|---|
+| AISLER | `kicad/gateway.kicad_pcb`. It contains the part numbers (`MPN` field), so a separate BOM is not needed |
+| Eurocircuits | The board, then `BOM.csv`, then `placement.csv` |
+
+After the upload:
+
+1. Compare every part the service picks with `BOM.csv`. The voltage and power
+   ratings and the warnings in the description column still apply to substitutes.
+2. Check the rotation of every polarised part, IC and connector in the preview.
+   Services do not agree on what 0° means.
+3. J4 and J5 are optional. J1, J2 and U4 are leaded and easy to solder by hand. U5
+   and U6 have pads underneath and need reflow soldering.
+
+The part numbers also live in the schematic and the board. After a change there,
+update `BOM.csv` and export the positions again:
+
+```sh
+cd hardware/kicad
+kicad-cli pcb export pos --format csv --units mm --side both -o ../placement.csv gateway.kicad_pcb
+```
 
 ## Verification before ordering (mandatory)
 

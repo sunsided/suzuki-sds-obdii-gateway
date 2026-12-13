@@ -179,6 +179,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "845c2b45-e9b8-4f37-b409-58095296470d")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-07120RL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "08268092-2073-4c15-a193-feff94a23855")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/2ebb9eb5-8d26-572c-a4f1-7e90b4fc639f")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -310,6 +334,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "bdf6f412-7c66-494c-9cc0-e973e0134993")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1a65917b-3ce5-48a7-b979-907f4feee8db")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ed02356e-0833-4c03-9938-a8ae4c0dcc5e")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -560,6 +608,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e5ff783e-9bd6-4fc0-8e6b-c59cef26269a")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b742200c-707a-4722-8df9-967a17118b0f")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -915,6 +975,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fa26b8a2-aa7c-487b-ae7b-281972eb5e3d")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B105KBFNNNE"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8aa83533-8b35-4b0c-af8a-75e00aa62d39")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/b0d8ef87-acbc-5cbd-bdac-c5117a2f79cd")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -1158,6 +1242,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "1e0ebeec-3196-4ff0-a0d8-d79c1f653ce5")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f0490797-25c6-46d5-a637-fb20796c6d3b")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1549,6 +1645,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c56b8052-2664-4d78-a2b4-ad7717994566")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ca2f7645-7e99-4106-8667-e3c45e35c208")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/d8b4425e-3797-5b2f-b192-17e1e3d31db0")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -1692,6 +1812,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f00395f6-aaf6-4544-a795-d29233e8ab2a")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Vishay"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "95491ceb-8088-46e3-82c0-8690918ebc7d")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1844,6 +1976,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "06238814-4811-4022-9b13-265ddbdfc016")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "C&K"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f581a329-62a7-43ee-b76d-20bfbd3cf757")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2134,6 +2278,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "79363500-2ce0-4270-9e71-c4f7621f8abf")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B105KBFNNNE"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2132082f-f8c8-495f-b76e-2ffca96ff709")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/63a6a00f-f6cc-5251-a282-28fce12ce632")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -2279,6 +2447,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "abe97bee-7f6a-4960-9151-0193140d6d24")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "C&K"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e3a9a929-6f30-449a-8c2e-059c5650c3d7")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2681,6 +2861,18 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Bourns"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1962e34c-39ec-4506-a005-1c784493c10f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/9e2fdee1-b001-584c-8251-619a1de093a6")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -2824,6 +3016,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f7ea3d3f-abcc-4954-860c-2bea5c90957e")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d48dbd2b-0d3b-4096-80c4-9e6d13b10807")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3271,6 +3475,18 @@
 				)
 			)
 		)
+		(property "Manufacturer" "JST"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ff50d126-49d1-468e-b79c-a0e50c4ba1d0")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/d97941af-568e-53c1-96fb-64cfb93e432f")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -3696,6 +3912,18 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Traco Power"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b0d037b1-2128-4178-add6-a55284cd955f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/03f917cc-a85d-5bc6-9bef-bf3ec39a727f")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -4053,6 +4281,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "eb0e816f-dbcc-45af-8d9b-db3408387e20")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0f200f5e-1504-49ef-9d34-ec5a906a7df9")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/4bbfc604-e042-5346-b390-bac31ad60ad1")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -4184,6 +4436,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "1a5d8938-bf0f-43cd-95e6-87a0d09b9540")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1099ef8e-7884-4588-914e-203f93ba059f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "150080YS75000"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "670eaf1d-839c-4a24-8bfa-33cde91ced06")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4378,6 +4654,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d8c7c977-9264-4523-bea5-b6815d0a4028")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f992665a-e827-489d-9119-57b0c5b4e633")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/8a42ec60-79dc-5c7e-ae0c-30c10b8259f1")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -4481,7 +4781,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "B340A"
 			(at 0 2.6 180)
 			(layer "F.Fab")
 			(uuid "fc603006-aabb-4b8f-ad6c-76eae65474d0")
@@ -4518,11 +4818,23 @@
 				)
 			)
 		)
-		(property "MPN" "SS34"
+		(property "MPN" "B340A-13-F"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "9d421920-4025-4a7a-a151-51b8b4de8c3b")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Diodes Incorporated"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "396a4b32-c131-4a86-bb1f-ea290feda966")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4796,6 +5108,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7d6baf77-9949-4b97-890f-d7ddf04a46b9")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "659e617e-cc03-4690-a564-328e21f1b247")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/ba380970-6c7d-5029-990d-7d0ca6248521")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -4939,6 +5275,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "45603551-e243-4e79-aae9-becac86c47eb")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "STMicroelectronics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "223ecc4b-32e7-449b-aa29-39e12c7ee71a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5258,6 +5606,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "3efd554f-94c9-4668-aac1-ce3d8f278188")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "edc38e8c-5a12-47ce-a370-276dd9c80e9e")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5689,6 +6049,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2a3dcbb6-2fa7-4342-b0e0-73e1d2980ddd")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-074K7L"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8af126ba-e3ef-499e-9506-4020f0623019")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/0340942d-7332-5ac1-aa54-56df2e239d16")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -5827,6 +6211,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2c6c12b0-23b7-462c-98de-3b4bc38ed5c5")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6b18315c-da80-4a52-b71f-7259179bb346")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/3ddec3aa-1d9d-50c0-a840-84cd8b19c0d2")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -5958,6 +6366,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "876810a1-0d61-4991-b2f6-d1253b3d2fb3")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b75d3791-014d-4435-a1a8-22aa62cae250")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "150080RS75000"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3120e2b1-da61-4a69-a46d-8b1e55df898e")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6152,6 +6584,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "94ca6e0e-f6ba-4849-a180-2a37aca74b18")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bc729a3c-96d4-4baf-bc64-600a56095121")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/3e79cb77-979a-5058-8e9a-d8e9d99ff0a5")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -6290,6 +6746,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f1829996-6596-4501-8a65-697e23d6f3d5")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a7b0eb9f-9fff-4f14-8d51-52f4a0a965db")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/59be82b4-71ca-54d0-be92-2c6616d424fa")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -6421,6 +6901,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "29e8d393-ef76-4730-9764-66575aaa6ecb")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "94250aa1-994d-466d-9510-a3131ab5486d")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21A226MOQNNNE"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "dfa13f53-247e-4ebb-92ab-39f09486fad7")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6671,6 +7175,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "ffe313a8-2cbf-420f-8e66-b8d2023ae192")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Espressif"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5249d644-9f26-41de-8a5f-b1d76bef0b81")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7528,6 +8044,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "76f0362a-16cd-44d9-9df0-d678a08c92c3")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "24fe97fa-7018-46c1-abca-3be4e90898db")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/09e004d4-f9b5-593c-b33d-d5a267f4a938")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -7671,6 +8211,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "72fc07e3-a08d-450e-8d90-e930061eec58")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "74cf5b84-431e-40ba-932d-0e05d9921e28")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8322,6 +8874,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ba1d7943-4936-4d8c-a7fc-25aa252b100c")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-074K7L"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c16c8284-bdce-4082-8fd8-60779bfb42bd")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/b17a51bb-3c0a-5dd8-94a3-8f9ed187686d")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -8465,6 +9041,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f2a5159d-d00f-416c-92b2-4ec6c1b6d5ac")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Nexperia"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4eafe9c9-fc13-487d-ab55-3cfefb6461dd")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8845,6 +9433,18 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Littelfuse"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2d915cef-56cd-446a-bae1-bd4048a57204")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/f429a8bb-0903-5713-a8d6-73ccf1055cff")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -9112,6 +9712,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "db43fcd4-3f7f-442e-8e5f-c705cee15a66")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-075K1L"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "79d7005d-6f99-4b55-8c87-60aee9a8448e")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/96039b59-46f2-5371-b3e5-ac3f3b268e66")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -9243,6 +9867,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "68b4e6a9-21bd-4fbf-ab4e-478e80a3870f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "56556a58-d6b2-49c0-a03f-1bd6a8d2a606")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1d8c3943-6be6-4827-bf31-b4924381f031")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9395,6 +10043,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "52687c17-a78a-4a4f-be06-43b14a2748a7")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "MEMSIC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a1832d0a-15c6-464f-8666-6dd033738cb4")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9776,6 +10436,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "cb321a07-f23d-4784-b02c-f30dab3033b6")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9e97a6d7-e0d0-4a2c-9d98-ca152b8620d0")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/6f2de58f-967a-54cc-a0e2-0eacd5d49cc9")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -9907,6 +10591,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f3b8eeab-9fc5-4a19-92e4-20abbb6ceea9")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a2c10348-7eb7-46e3-ab9a-7d97721f1e8c")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6261d170-3c66-4fd7-ad87-6e96c4ca9282")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10052,6 +10760,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8ef81188-9987-4a73-8256-d22167d4f2d4")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-075K1L"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b1894d04-3367-43cf-95d0-9571cb3f1abc")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/48892b72-e843-5296-b2b4-adeb6ecb287a")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -10190,6 +10922,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6cb55926-bb2a-4f5a-92ee-a4944f5aaf73")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a698e005-4c87-402b-bac7-5224c2ba6dd9")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/caeefdec-9032-5779-8756-d0060193897c")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -10321,6 +11077,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "49527d3a-d6a5-4119-a6bd-45a9db6505f4")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2a432097-9e41-4322-a1a0-2d508e047709")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c75c47d3-7f27-4826-8bc9-0a343e543423")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10667,6 +11447,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "c1685dba-c406-48eb-bc34-9b95121e2a36")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4b95afc6-8fbf-4e97-aabd-a0c0cf43cfb0")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11085,6 +11877,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Wurth Elektronik"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4a92750d-4dbf-48dd-8682-1a4be806f831")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "150080YS75000"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f133b3ac-b51b-42c2-88e8-0e57c05d8e0d")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/4750c059-811b-599e-b357-4cf4194a6f39")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -11370,6 +12186,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f5977b5d-1801-4222-9208-835df1c2a923")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21A106KOQNNNE"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "67ba8723-f621-43cd-8e63-4ff6e1a5372a")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/b9bb20b6-4e25-5831-b94f-41dfaf884809")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -11501,6 +12341,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "ca0eb257-6863-446e-8197-667d2deaa620")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a9a5defd-81ca-4dcd-be8c-bc47dd15a425")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d172545b-2b55-4fd0-a18c-058c501be093")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11654,6 +12518,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "7cd3a9c3-131f-4da5-8250-f89b9e02ccda")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "GCT"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "290449e1-7337-4463-96ce-7c319db5b1a3")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11992,6 +12868,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fc8514a0-1fa6-42d3-8398-b0d5cebeb89b")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d129df23-7863-4527-aa11-a6996abea550")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/cfd1c19e-523a-5771-9377-e2fc14aaab2a")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -12123,6 +13023,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "53329d59-d85d-4a8a-83dd-c841c6682f66")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "06bb22c2-3c3f-4e08-be21-90949f6ece1e")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "150080VS75000"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "57de2b33-c376-48db-a100-e54b7167bbf2")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12324,6 +13248,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e0a6a71e-2fbd-4b0c-8e7b-b57731fcf8e4")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ebf14851-dc41-45f0-9d50-017f86576bf7")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12598,6 +13534,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "26b77cb4-be78-4d99-84e6-5661601f360c")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "edac7ae8-b924-4964-a227-36aa2deb2452")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/08545420-4d4b-5fba-8f2d-24846e36dcca")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -12736,6 +13696,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d4cf2a32-0611-4fdd-bc1f-cff2620c5c25")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNNNC"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b978372a-48eb-4b5a-8654-2d99724d9ea7")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/969b951d-bb0b-5aa6-92bc-23bc41a02721")
 		(sheetname "/")
 		(sheetfile "gateway.kicad_sch")
@@ -12867,6 +13851,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "95805882-b6bb-42d9-b01d-da4c8f7dc9f2")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "17b137d8-ac91-4092-8b66-dc4fa3fe8867")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "da4cbee3-4070-4df0-801c-a3835bb237c0")
 			(effects
 				(font
 					(size 1.27 1.27)
