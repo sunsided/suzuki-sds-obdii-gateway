@@ -255,12 +255,9 @@ After the upload:
    and U6 have pads underneath and need reflow soldering.
 
 The part numbers also live in the schematic and the board. After a change there,
-update `BOM.csv` and export the positions again:
-
-```sh
-cd hardware/kicad
-kicad-cli pcb export pos --format csv --units mm --side both -o ../placement.csv gateway.kicad_pcb
-```
+update `BOM.csv` by hand and run `./export.sh`. It exports `placement.csv`, the PDF
+of the schematic and the pictures `board.jpg`, `schematic.png` and `tracks.svg`
+again.
 
 ## Verification before ordering (mandatory)
 

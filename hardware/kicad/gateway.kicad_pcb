@@ -9991,7 +9991,7 @@
 		(descr "http://www.memsic.com/userfiles/files/DataSheets/Magnetic-Sensors-Datasheets/MMC5883MA-RevC.pdf")
 		(tags "lga land grid array")
 		(property "Reference" "U6"
-			(at -3 0 0)
+			(at 0 2.7 0)
 			(layer "F.SilkS")
 			(uuid "2e02df37-b9ab-42f4-899e-6b1109b5e70a")
 			(effects
@@ -14256,7 +14256,7 @@
 		)
 	)
 	(gr_text "BOOT"
-		(at 105 87.25 0)
+		(at 103.9 87.42 0)
 		(layer "F.SilkS")
 		(uuid "9123b917-caed-4a0c-b50f-9d5d024ecdf3")
 		(effects
