@@ -262,6 +262,9 @@ cd hardware/kicad
 kicad-cli pcb export pos --format csv --units mm --side both -o ../placement.csv gateway.kicad_pcb
 ```
 
+The pictures `board.jpg`, `schematic.png` and `tracks.svg`, and the PDF of the
+schematic, are exports too. Make them again when the design changes.
+
 ## Verification before ordering (mandatory)
 
 - [x] ERC and DRC in KiCad; zero errors.

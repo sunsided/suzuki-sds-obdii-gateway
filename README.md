@@ -27,6 +27,22 @@ Suzuki ECU ── K-Line/SDS ── [ESP32-C3 gateway] ── CAN/OBD-II ── 
 
 This layout is illustrative and not verified hardware; [hardware/README.md](hardware/README.md) is the authority for wiring.
 
+## PCB
+
+The rev A board has the same circuit on one PCB, plus motion sensors, LEDs and two
+optional connectors. It has not been built yet.
+
+![3D rendering of the rev A board: screw terminals on the left edge, the power input along the top, the ESP32-C3 module on the right edge, and the GNSS, I2C and USB-C connectors along the bottom edge](hardware/board.jpg)
+
+The wiring between the parts as a schematic. Click it for the PDF:
+
+[![Schematic of the rev A board in seven blocks: power input, K-Line transceiver, CAN transceiver, ESP32-C3 module, motion sensors, USB-C, and LEDs with test points and expansion connectors](hardware/schematic.png)](hardware/kicad/gateway-schematic.pdf)
+
+The same wiring as copper tracks, red on the top side and blue on the bottom. The
+ground areas that fill both sides are left out:
+
+![Routed tracks of the rev A board: wide 12 V tracks run from the bike terminal along the top edge to the voltage converter, thin signal tracks connect the transceivers and sensors to the ESP32-C3 module](hardware/tracks.svg)
+
 ## Getting the hardware
 
 Build the prototype first and try it on the bike. Order the PCB afterwards.
