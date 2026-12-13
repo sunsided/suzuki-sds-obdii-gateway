@@ -43,5 +43,5 @@ ordered by how likely they are to need touching.
 
 * ERC in KiCad after redraw/import — the netlist was hand-authored.
 * Pin tables verified against datasheets: ESP32-C3-WROOM-02 v1.7,
-  ST L9637 (SO-8, VCC 3–7 V), TI SN65HVD230. Re-verify on the physical
+  TI TLIN1027-Q1 and ST L9637 (SO-8), TI SN65HVD230. Re-verify on the physical
   parts before power-on.

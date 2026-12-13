@@ -14,7 +14,7 @@ bike with an unverified stage.
 
 ## 1. K-Line loopback (bench, no bike)
 
-- [ ] Wire L9637D per hardware/README.md, 12 V PSU on VS + pull-up.
+- [ ] Wire the TLIN1027 per hardware/README.md, 12 V PSU on VSUP + pull-up.
 - [ ] Scope/logic analyser on K: verify 25 ms low pulse, then
       `81 12 F1 81 05` at 10,400 baud on every reinit cycle.
 - [ ] `/log.txt` shows the TX frames (and their echoes as RX — proves the

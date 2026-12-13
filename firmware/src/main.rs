@@ -56,7 +56,7 @@ async fn main(spawner: Spawner) {
     esp_rtos::start(timg0.timer0, sw_int.software_interrupt0);
 
     // ── K-Line UART ────────────────────────────────────────────────────
-    // 10,400 baud 8N1 toward the L9637D. Small RX FIFO threshold keeps
+    // 10,400 baud 8N1 toward the TLIN1027. Small RX FIFO threshold keeps
     // latency low at this slow baud rate.
     let uart_config = UartConfig::default()
         .with_baudrate(sds::timing::BAUD)

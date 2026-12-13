@@ -10,8 +10,8 @@
 // chosen to avoid every ESP32-C3 pin with side effects (GPIO2/8/9 strapping,
 // GPIO18/19 USB D-/D+):
 //
-//   GPIO4  UART1 TX → L9637D pin 4 (TX)     K-Line
-//   GPIO5  UART1 RX ← L9637D pin 1 (RX)     K-Line
+//   GPIO4  UART1 TX → TLIN1027 pin 4 (TXD)  K-Line
+//   GPIO5  UART1 RX ← TLIN1027 pin 1 (RXD)  K-Line
 //   GPIO6  TWAI TX  → SN65HVD230 pin 1 (D)  CAN
 //   GPIO7  TWAI RX  ← SN65HVD230 pin 4 (R)  CAN
 //   GPIO3  status LED (rev A board, active high; unused on DevKitM-1)

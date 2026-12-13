@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1050" role="img" aria-labelledby="t d" font-family="Verdana, DejaVu Sans, Arial, Helvetica, sans-serif">
 <title id="t">Suzuki SDS to OBD-II gateway: bench prototype, illustrative perfboard layout</title>
-<desc id="d">Perfboard with an ESP32-C3-DevKitM-1, an L9637D K-line transceiver on an SOIC-8 to DIP adapter, an SN65HVD230 CAN breakout and a TSR 1-2433 buck converter. The bike OBD2 plug feeds +12 V through a 1.85 A fuse and an SS34 diode to the protected +12 V node, which supplies the buck, the L9637D, the K-line pull-up and the WingMan socket. GPIO4 is SDS_TX to L9637D pin 4, GPIO5 is SDS_RX from pin 1, GPIO6 is CAN_TX to the breakout CTX pin, GPIO7 is CAN_RX from the CRX pin. The K line joins L9637D pin 6, a 510 ohm pull-up, a TVS and OBD2 pin 7. CAN-H and CAN-L go to OBD2 pins 6 and 14 of the WingMan socket. Illustrative layout, not verified hardware; hardware/README.md is the authority for wiring.</desc>
+<desc id="d">Perfboard with an ESP32-C3-DevKitM-1, a TLIN1027 K-line transceiver on an SOIC-8 to DIP adapter, an SN65HVD230 CAN breakout and a TSR 1-2433 buck converter. The bike OBD2 plug feeds +12 V through a 1.85 A fuse and an SS34 diode to the protected +12 V node, which supplies the buck, the TLIN1027, the K-line pull-up and the WingMan socket. GPIO4 is SDS_TX to TLIN1027 pin 4, GPIO5 is SDS_RX from pin 1, GPIO6 is CAN_TX to the breakout CTX pin, GPIO7 is CAN_RX from the CRX pin. Resistors R7, R11 and R12, 10 kilohm each, pull RXD (pin 1), EN (pin 2) and TXD (pin 4) up to 3.3 V; pins 3 and 8 are not connected. The K line joins TLIN1027 pin 6 (LIN), a 510 ohm pull-up, a TVS and OBD2 pin 7. CAN-H and CAN-L go to OBD2 pins 6 and 14 of the WingMan socket. Illustrative layout, not verified hardware; hardware/README.md is the authority for wiring.</desc>
 <defs><pattern id="h" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="4.6" fill="#cf9a55"/><circle cx="10" cy="10" r="2.3" fill="#6b5431"/></pattern></defs>
 <rect width="1240" height="1050" fill="#f4f6f8"/>
 <text x="24" y="41.1" font-size="26" fill="#222" font-weight="700">Suzuki SDS → OBD-II gateway: bench prototype</text>
@@ -101,26 +101,26 @@
 <text x="704" y="474.9" font-size="11" fill="#fff" text-anchor="middle">121</text>
 <text x="730" y="475.9" font-size="14" fill="#fff">120 Ω on board</text>
 </g>
-<g id="l9637">
+<g id="tlin1027">
 <rect x="648" y="600" width="164" height="114" rx="5" fill="#7a1f2b" stroke="#0b1a2a" stroke-width="1.5"/>
-<text x="730" y="621.9" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">L9637D adapter</text>
-<rect x="717" y="638" width="24" height="64" fill="#151515" stroke="#888"/>
-<circle cx="723" cy="645" r="2" fill="#ddd"/>
+<text x="730" y="621.9" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">TLIN1027 adapter</text>
+<rect x="716" y="638" width="19" height="64" fill="#151515" stroke="#888"/>
+<circle cx="721" cy="645" r="2" fill="#ddd"/>
 <circle cx="660" cy="640" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
 <circle cx="800" cy="640" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
-<text x="670" y="644.5" font-size="13" fill="#fff">1 RX</text>
-<text x="790" y="644.5" font-size="13" fill="#fff" text-anchor="end">LI 8</text>
+<text x="670" y="644.5" font-size="13" fill="#fff">1 RXD</text>
+<text x="790" y="644.5" font-size="13" fill="#fff" text-anchor="end">NC 8</text>
 <circle cx="660" cy="660" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
 <circle cx="800" cy="660" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
-<text x="670" y="664.5" font-size="13" fill="#fff">2 LO</text>
-<text x="790" y="664.5" font-size="13" fill="#fff" text-anchor="end">VS 7</text>
+<text x="670" y="664.5" font-size="13" fill="#fff">2 EN</text>
+<text x="790" y="664.5" font-size="13" fill="#fff" text-anchor="end">VSUP 7</text>
 <circle cx="660" cy="680" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
 <circle cx="800" cy="680" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
-<text x="670" y="684.5" font-size="13" fill="#fff">3 VCC</text>
-<text x="790" y="684.5" font-size="13" fill="#fff" text-anchor="end">K 6</text>
+<text x="670" y="684.5" font-size="13" fill="#fff">3 NC</text>
+<text x="790" y="684.5" font-size="13" fill="#fff" text-anchor="end">LIN 6</text>
 <circle cx="660" cy="700" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
 <circle cx="800" cy="700" r="6.5" fill="#f2c94c" stroke="#7a5c12" stroke-width="1.5"/>
-<text x="670" y="704.5" font-size="13" fill="#fff">4 TX</text>
+<text x="670" y="704.5" font-size="13" fill="#fff">4 TXD</text>
 <text x="790" y="704.5" font-size="13" fill="#fff" text-anchor="end">GND 5</text>
 </g>
 <g id="buck">
@@ -158,10 +158,12 @@
 <text x="1038" y="283.9" font-size="11" fill="#fff" font-weight="700">L</text>
 </g>
 <g id="wires" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<!-- EN -->
+<path d="M640 660 L660 660" stroke="#3a3a3a" stroke-width="8.5"/><path d="M640 660 L660 660" stroke="#9aa7b5" stroke-width="5.5"/>
 <!-- GND -->
 <path d="M220 200 L440 200 L440 280 L900 280 L900 200 L1020 200 M600 240 L600 280 M800 220 L760 220 L760 280 M540 280 L540 740 L980 740 M440 400 L540 400 M540 400 L680 400 M800 700 L820 700 L820 740" stroke="#f7f1de" stroke-width="8.5"/><path d="M220 200 L440 200 L440 280 L900 280 L900 200 L1020 200 M600 240 L600 280 M800 220 L760 220 L760 280 M540 280 L540 740 L980 740 M440 400 L540 400 M540 400 L680 400 M800 700 L820 700 L820 740" stroke="#1a1a1a" stroke-width="5.5"/>
 <!-- +3V3 -->
-<path d="M800 240 L780 240 L780 320 L240 320 L240 420 L260 420 M580 320 L580 680 L660 680 M580 380 L680 380" stroke="#3a3a3a" stroke-width="8.5"/><path d="M800 240 L780 240 L780 320 L240 320 L240 420 L260 420 M580 320 L580 680 L660 680 M580 380 L680 380" stroke="#f062b0" stroke-width="5.5"/>
+<path d="M800 240 L780 240 L780 320 L240 320 L240 420 L260 420 M580 320 L580 660 M580 500 L620 500 M580 620 L520 620 M580 380 L680 380" stroke="#3a3a3a" stroke-width="8.5"/><path d="M800 240 L780 240 L780 320 L240 320 L240 420 L260 420 M580 320 L580 660 M580 500 L620 500 M580 620 L520 620 M580 380 L680 380" stroke="#f062b0" stroke-width="5.5"/>
 <!-- +12V_IN -->
 <path d="M220 160 L260 160" stroke="#3a3a3a" stroke-width="8.5"/><path d="M220 160 L260 160" stroke="#e02424" stroke-width="5.5"/>
 <!-- +12V_FUSED -->
@@ -175,13 +177,13 @@
 <!-- SDS_RX -->
 <path d="M440 580 L640 580 L640 640 L660 640" stroke="#3a3a3a" stroke-width="8.5"/><path d="M440 580 L640 580 L640 640 L660 640" stroke="#4fd0f0" stroke-width="5.5"/>
 <!-- SDS_TX -->
-<path d="M440 600 L480 600 L480 700 L660 700" stroke="#3a3a3a" stroke-width="8.5"/><path d="M440 600 L480 600 L480 700 L660 700" stroke="#2f7bea" stroke-width="5.5"/>
+<path d="M440 600 L460 600 L460 700 L660 700" stroke="#3a3a3a" stroke-width="8.5"/><path d="M440 600 L460 600 L460 700 L660 700" stroke="#2f7bea" stroke-width="5.5"/>
 <!-- CANH -->
 <path d="M860 400 L920 400 L920 240 L1020 240" stroke="#3a3a3a" stroke-width="8.5"/><path d="M860 400 L920 400 L920 240 L1020 240" stroke="#ffffff" stroke-width="5.5"/>
 <!-- CANL -->
 <path d="M860 440 L940 440 L940 280 L1020 280" stroke="#3a3a3a" stroke-width="8.5"/><path d="M860 440 L940 440 L940 280 L1020 280" stroke="#2fae4e" stroke-width="5.5"/>
 <!-- +12V_PROT -->
-<path d="M460 160 L1020 160 M600 160 L600 200 M780 160 L780 200 L800 200 M980 160 L980 580 M980 580 L840 580 L840 660 L800 660 M840 640 L800 640" stroke="#3a3a3a" stroke-width="8.5"/><path d="M460 160 L1020 160 M600 160 L600 200 M780 160 L780 200 L800 200 M980 160 L980 580 M980 580 L840 580 L840 660 L800 660 M840 640 L800 640" stroke="#ff8c00" stroke-width="5.5"/>
+<path d="M460 160 L1020 160 M600 160 L600 200 M780 160 L780 200 L800 200 M980 160 L980 580 M980 580 L840 580 L840 660 L800 660" stroke="#3a3a3a" stroke-width="8.5"/><path d="M460 160 L1020 160 M600 160 L600 200 M780 160 L780 200 L800 200 M980 160 L980 580 M980 580 L840 580 L840 660 L800 660" stroke="#ff8c00" stroke-width="5.5"/>
 </g>
 <g id="harness" fill="none" stroke-linecap="round">
 <path d="M104 160H160" stroke="#3a3a3a" stroke-width="8.5"/><path d="M104 160H160" stroke="#e02424" stroke-width="5.5"/>
@@ -256,9 +258,27 @@
 <path d="M700 160L700 280" stroke="#555" stroke-width="5"/><path d="M700 160L700 280" stroke="#d5d9de" stroke-width="2.6"/>
 <ellipse cx="700" cy="220" rx="12" ry="11" fill="#e08a3c" stroke="#7a4312" stroke-width="1.5"/>
 <text x="700" y="223.3" font-size="9.5" fill="#222" text-anchor="middle">104</text>
-<path d="M540 680L580 680" stroke="#555" stroke-width="5"/><path d="M540 680L580 680" stroke="#d5d9de" stroke-width="2.6"/>
-<ellipse cx="560" cy="680" rx="12" ry="11" fill="#e08a3c" stroke="#7a4312" stroke-width="1.5"/>
-<text x="560" y="683.3" font-size="9.5" fill="#222" text-anchor="middle">104</text>
+<path d="M620 500L620 580" stroke="#555" stroke-width="5"/><path d="M620 500L620 580" stroke="#d5d9de" stroke-width="2.6"/>
+<g transform="translate(620 540)"><rect x="-8" y="-21" width="16" height="42" rx="5" fill="#d9c08c" stroke="#6b5426" stroke-width="1.5"/>
+<rect x="-7.2" y="-16" width="14.4" height="4.5" fill="#6b3a17"/>
+<rect x="-7.2" y="-9" width="14.4" height="4.5" fill="#111"/>
+<rect x="-7.2" y="-2" width="14.4" height="4.5" fill="#e8822a"/>
+<rect x="-7.2" y="11" width="14.4" height="4.5" fill="#c9a227"/>
+</g>
+<path d="M580 660L640 660" stroke="#555" stroke-width="5"/><path d="M580 660L640 660" stroke="#d5d9de" stroke-width="2.6"/>
+<g transform="translate(610 660) rotate(-90)"><rect x="-8" y="-21" width="16" height="42" rx="5" fill="#d9c08c" stroke="#6b5426" stroke-width="1.5"/>
+<rect x="-7.2" y="-16" width="14.4" height="4.5" fill="#6b3a17"/>
+<rect x="-7.2" y="-9" width="14.4" height="4.5" fill="#111"/>
+<rect x="-7.2" y="-2" width="14.4" height="4.5" fill="#e8822a"/>
+<rect x="-7.2" y="11" width="14.4" height="4.5" fill="#c9a227"/>
+</g>
+<path d="M520 620L520 700" stroke="#555" stroke-width="5"/><path d="M520 620L520 700" stroke="#d5d9de" stroke-width="2.6"/>
+<g transform="translate(520 660)"><rect x="-8" y="-21" width="16" height="42" rx="5" fill="#d9c08c" stroke="#6b5426" stroke-width="1.5"/>
+<rect x="-7.2" y="-16" width="14.4" height="4.5" fill="#6b3a17"/>
+<rect x="-7.2" y="-9" width="14.4" height="4.5" fill="#111"/>
+<rect x="-7.2" y="-2" width="14.4" height="4.5" fill="#e8822a"/>
+<rect x="-7.2" y="11" width="14.4" height="4.5" fill="#c9a227"/>
+</g>
 <path d="M980 580L980 740" stroke="#555" stroke-width="5"/><path d="M980 580L980 740" stroke="#d5d9de" stroke-width="2.6"/>
 <ellipse cx="980" cy="660" rx="12" ry="11" fill="#e08a3c" stroke="#7a4312" stroke-width="1.5"/>
 <text x="980" y="663.3" font-size="9.5" fill="#222" text-anchor="middle">104</text>
@@ -287,18 +307,24 @@
 <circle cx="460" cy="160" r="6" fill="#ff8c00"/>
 <circle cx="500" cy="160" r="6" fill="#ff8c00"/>
 <circle cx="500" cy="280" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
+<circle cx="520" cy="620" r="6" fill="#f062b0"/>
+<circle cx="520" cy="700" r="6" fill="#2f7bea"/>
 <circle cx="540" cy="280" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
 <circle cx="540" cy="400" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
-<circle cx="540" cy="680" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
 <circle cx="580" cy="320" r="6" fill="#f062b0"/>
 <circle cx="580" cy="380" r="6" fill="#f062b0"/>
-<circle cx="580" cy="680" r="6" fill="#f062b0"/>
+<circle cx="580" cy="500" r="6" fill="#f062b0"/>
+<circle cx="580" cy="620" r="6" fill="#f062b0"/>
+<circle cx="580" cy="660" r="6" fill="#f062b0"/>
 <circle cx="600" cy="160" r="6" fill="#ff8c00"/>
 <circle cx="600" cy="200" r="6" fill="#ff8c00"/>
 <circle cx="600" cy="240" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
 <circle cx="600" cy="280" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
+<circle cx="620" cy="500" r="6" fill="#f062b0"/>
+<circle cx="620" cy="580" r="6" fill="#4fd0f0"/>
+<circle cx="640" cy="660" r="6" fill="#9aa7b5"/>
 <circle cx="660" cy="640" r="6" fill="#4fd0f0"/>
-<circle cx="660" cy="680" r="6" fill="#f062b0"/>
+<circle cx="660" cy="660" r="6" fill="#9aa7b5"/>
 <circle cx="660" cy="700" r="6" fill="#2f7bea"/>
 <circle cx="680" cy="380" r="6" fill="#f062b0"/>
 <circle cx="680" cy="400" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
@@ -311,12 +337,10 @@
 <circle cx="800" cy="200" r="6" fill="#ff8c00"/>
 <circle cx="800" cy="220" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
 <circle cx="800" cy="240" r="6" fill="#f062b0"/>
-<circle cx="800" cy="640" r="6" fill="#ff8c00"/>
 <circle cx="800" cy="660" r="6" fill="#ff8c00"/>
 <circle cx="800" cy="680" r="6" fill="#ffe03a"/>
 <circle cx="800" cy="700" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
 <circle cx="820" cy="740" r="6" fill="#1a1a1a" stroke="#f7f1de"/>
-<circle cx="840" cy="640" r="6" fill="#ff8c00"/>
 <circle cx="860" cy="400" r="6" fill="#ffffff"/>
 <circle cx="860" cy="440" r="6" fill="#2fae4e"/>
 <circle cx="860" cy="680" r="6" fill="#ffe03a"/>
@@ -331,12 +355,12 @@
 <circle cx="1020" cy="240" r="6" fill="#ffffff"/>
 <circle cx="1020" cy="280" r="6" fill="#2fae4e"/>
 </g>
-<path d="M639 653l14 14m0-14l-14 14" stroke="#b00020" stroke-width="3"/>
+<path d="M630 673l14 14m0-14l-14 14M816 633l14 14m0-14l-14 14" stroke="#b00020" stroke-width="3"/>
 <g id="labels">
-<rect x="236.6" y="127" width="126.9" height="18" rx="3" fill="#ead9b0"/>
-<text x="300" y="141.2" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Fuse 1.85 A (F1)</text>
-<rect x="375.1" y="127" width="89.7" height="18" rx="3" fill="#ead9b0"/>
-<text x="420" y="141.2" font-size="15" fill="#222" text-anchor="middle" font-weight="700">SS34 (D1)</text>
+<rect x="216.6" y="127" width="154.8" height="18" rx="3" fill="#ead9b0"/>
+<text x="294" y="141.2" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Fuse 1.85 A (F1)</text>
+<rect x="379.1" y="127" width="89.7" height="18" rx="3" fill="#ead9b0"/>
+<text x="424" y="141.2" font-size="15" fill="#222" text-anchor="middle" font-weight="700">SS34 (D1)</text>
 <rect x="516" y="203.6" width="32" height="16.8" rx="3" fill="#ead9b0"/>
 <text x="519" y="216.9" font-size="14" fill="#222" font-weight="700">TVS</text>
 <rect x="516" y="221.6" width="40.7" height="16.8" rx="3" fill="#ead9b0"/>
@@ -351,12 +375,18 @@
 <text x="718" y="214.6" font-size="13" fill="#222">100</text>
 <rect x="715" y="220.2" width="20.6" height="15.6" rx="3" fill="#ead9b0"/>
 <text x="718" y="232.6" font-size="13" fill="#222">nF</text>
-<rect x="589" y="605.6" width="23.4" height="16.8" rx="3" fill="#ead9b0"/>
-<text x="592" y="618.9" font-size="14" fill="#222" font-weight="700">C4</text>
-<rect x="589" y="624.2" width="27.8" height="15.6" rx="3" fill="#ead9b0"/>
-<text x="592" y="636.5" font-size="13" fill="#222">100</text>
-<rect x="589" y="640.2" width="20.6" height="15.6" rx="3" fill="#ead9b0"/>
-<text x="592" y="652.5" font-size="13" fill="#222">nF</text>
+<rect x="632" y="523.6" width="23.4" height="16.8" rx="3" fill="#ead9b0"/>
+<text x="635" y="536.9" font-size="14" fill="#222" font-weight="700">R7</text>
+<rect x="632" y="542.2" width="27.8" height="15.6" rx="3" fill="#ead9b0"/>
+<text x="635" y="554.5" font-size="13" fill="#222">10k</text>
+<rect x="559" y="672.2" width="30.2" height="15.6" rx="3" fill="#ead9b0"/>
+<text x="562" y="684.5" font-size="13" fill="#222" font-weight="700">R11</text>
+<rect x="591" y="672.2" width="27.8" height="15.6" rx="3" fill="#ead9b0"/>
+<text x="594" y="684.5" font-size="13" fill="#222">10k</text>
+<rect x="468" y="644.2" width="30.2" height="15.6" rx="3" fill="#ead9b0"/>
+<text x="471" y="656.5" font-size="13" fill="#222" font-weight="700">R12</text>
+<rect x="468" y="662.2" width="27.8" height="15.6" rx="3" fill="#ead9b0"/>
+<text x="471" y="674.5" font-size="13" fill="#222">10k</text>
 <rect x="995" y="641.6" width="23.4" height="16.8" rx="3" fill="#ead9b0"/>
 <text x="998" y="654.9" font-size="14" fill="#222" font-weight="700">C5</text>
 <rect x="995" y="660.2" width="49.7" height="15.6" rx="3" fill="#ead9b0"/>
@@ -381,8 +411,8 @@
 <text x="628" y="444.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">CAN_RX</text>
 <rect x="464" y="571.5" width="64" height="17" rx="5" fill="#4fd0f0" stroke="#222"/>
 <text x="496" y="584.5" font-size="13" fill="#111" text-anchor="middle" font-weight="700">SDS_RX</text>
-<rect x="574" y="691.5" width="64" height="17" rx="5" fill="#2f7bea" stroke="#222"/>
-<text x="606" y="704.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">SDS_TX</text>
+<rect x="560" y="691.5" width="64" height="17" rx="5" fill="#2f7bea" stroke="#222"/>
+<text x="592" y="704.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">SDS_TX</text>
 <rect x="548" y="771.5" width="64" height="17" rx="5" fill="#ffe03a" stroke="#222"/>
 <text x="580" y="784.5" font-size="13" fill="#111" text-anchor="middle" font-weight="700">K line</text>
 <rect x="661.5" y="731.5" width="37" height="17" rx="5" fill="#1a1a1a" stroke="#222"/>
@@ -446,17 +476,18 @@
 <text x="302" y="986.9" font-size="14" fill="#222">dot = joined</text>
 <text x="28" y="1016.9" font-size="14" fill="#222">Wires that cross without a dot are not connected.</text>
 <rect x="476" y="826" width="752" height="212" rx="8" fill="#fff7e0" stroke="#d9a520"/>
-<text x="490" y="853.2" font-size="15" fill="#222" font-weight="700">1</text>
-<text x="510" y="853.1" font-size="14.5" fill="#9a1c1c" font-weight="700">One supply at a time.</text>
-<text x="510" y="877.6" font-size="14.5" fill="#222">Espressif lists Micro-USB, 5V pin and 3V3 pin as mutually exclusive supplies for</text>
-<text x="510" y="902.1" font-size="14.5" fill="#222">the DevKitM-1. Here the buck feeds 3V3: unplug the 3V3 jumper before connecting USB.</text>
-<text x="490" y="926.8" font-size="15" fill="#222" font-weight="700">2</text>
-<text x="510" y="926.6" font-size="14.5" fill="#222">CAN breakout: pin order varies by vendor; go by the pin names. Its on-board 120 Ω</text>
-<text x="510" y="951.1" font-size="14.5" fill="#222">terminates the bus; check whether your module has it and whether it can be disconnected.</text>
-<text x="490" y="975.8" font-size="15" fill="#222" font-weight="700">3</text>
-<text x="510" y="975.6" font-size="14.5" fill="#222">Bands on D1 and D2 mark the cathode, towards +12 V protected. D4 is bidirectional.</text>
-<text x="490" y="1000.2" font-size="15" fill="#222" font-weight="700">4</text>
-<text x="510" y="1000.1" font-size="14.5" fill="#222">L9637D pin 2 (LO, red cross) stays open. Pin 8 (LI) is tied to +12 V protected.</text>
-<text x="490" y="1024.8" font-size="15" fill="#222" font-weight="700">5</text>
-<text x="510" y="1024.6" font-size="14.5" fill="#222">WingMan +12 V comes from the protected node, after fuse and diode.</text>
+<text x="490" y="851.2" font-size="15" fill="#222" font-weight="700">1</text>
+<text x="510" y="851.1" font-size="14.5" fill="#9a1c1c" font-weight="700">One supply at a time.</text>
+<text x="510" y="873.4" font-size="14.5" fill="#222">Espressif lists Micro-USB, 5V pin and 3V3 pin as mutually exclusive supplies for</text>
+<text x="510" y="895.7" font-size="14.5" fill="#222">the DevKitM-1. Here the buck feeds 3V3: unplug the 3V3 jumper before connecting USB.</text>
+<text x="490" y="918.1" font-size="15" fill="#222" font-weight="700">2</text>
+<text x="510" y="918" font-size="14.5" fill="#222">CAN breakout: pin order varies by vendor; go by the pin names. Its on-board 120 Ω</text>
+<text x="510" y="940.3" font-size="14.5" fill="#222">terminates the bus; check whether your module has it and whether it can be disconnected.</text>
+<text x="490" y="962.8" font-size="15" fill="#222" font-weight="700">3</text>
+<text x="510" y="962.6" font-size="14.5" fill="#222">Bands on D1 and D2 mark the cathode, towards +12 V protected. D4 is bidirectional.</text>
+<text x="490" y="985" font-size="15" fill="#222" font-weight="700">4</text>
+<text x="510" y="984.9" font-size="14.5" fill="#222">TLIN1027 pins 3 and 8 (red crosses) are not connected.</text>
+<text x="510" y="1007.2" font-size="14.5" fill="#222">R7, R11 and R12 pull RXD, EN and TXD up to 3.3 V.</text>
+<text x="490" y="1029.7" font-size="15" fill="#222" font-weight="700">5</text>
+<text x="510" y="1029.5" font-size="14.5" fill="#222">WingMan +12 V comes from the protected node, after fuse and diode.</text>
 </svg>
