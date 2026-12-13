@@ -13,8 +13,8 @@
 //! OBD-II unchanged.
 //!
 //! TUNE: verify on the bike that the DL650 ECU really emits 3 bytes per DTC
-//! (some KWP ECUs omit the status byte). Decoding copes with both by honouring
-//! [`STRIDE`].
+//! (some KWP ECUs omit the status byte). If it does not, decoding fails with
+//! [`DtcError::LengthMismatch`] until [`STRIDE`] is adjusted.
 
 use hardware_commands::TryFromBits;
 
@@ -67,17 +67,27 @@ impl DtcList {
     }
 }
 
-/// A DTC response without even the record count.
+/// Why a DTC response could not be decoded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MissingCount;
+pub enum DtcError {
+    /// The response ends before the record count.
+    MissingCount,
+    /// The records do not take up exactly `count * STRIDE` bytes, so
+    /// [`STRIDE`] is wrong for this ECU or the response is incomplete.
+    LengthMismatch,
+}
 
 /// Decodes the part of a 0x58 response after the SID: `<count> [record]*`.
 impl TryFromBits<[u8]> for DtcList {
-    type Error = MissingCount;
+    type Error = DtcError;
 
-    fn try_from_bits_ref(value: &[u8]) -> Result<Self, MissingCount> {
-        let (&count, records) = value.split_first().ok_or(MissingCount)?;
+    fn try_from_bits_ref(value: &[u8]) -> Result<Self, DtcError> {
+        let (&count, records) = value.split_first().ok_or(DtcError::MissingCount)?;
         let declared = count as usize;
+        if records.len() != declared * STRIDE {
+            return Err(DtcError::LengthMismatch);
+        }
+
         let mut list = DtcList::default();
         for chunk in records
             .as_chunks::<STRIDE>()
@@ -135,8 +145,27 @@ mod tests {
         assert_eq!(digits, [0, 1, 1, 3]);
     }
 
+    /// No count byte means no list, not an empty one.
     #[test]
     fn rejects_missing_count() {
-        assert!(matches!(ReadDtcsByStatus::decode(&[]), Err(MissingCount)));
+        assert!(matches!(
+            ReadDtcsByStatus::decode(&[]),
+            Err(DtcError::MissingCount)
+        ));
+    }
+
+    /// Records that do not add up must not decode to plausible codes.
+    #[test]
+    fn rejects_records_that_do_not_match_the_count() {
+        let cut_short: &[u8] = &[0x02, 0x01, 0x13, 0xE0, 0x46, 0x51];
+        let without_status: &[u8] = &[0x02, 0x01, 0x13, 0x46, 0x51];
+        let surplus: &[u8] = &[0x01, 0x01, 0x13, 0xE0, 0x46];
+
+        for payload in [cut_short, without_status, surplus] {
+            assert!(matches!(
+                ReadDtcsByStatus::decode(payload),
+                Err(DtcError::LengthMismatch)
+            ));
+        }
     }
 }

@@ -20,7 +20,7 @@ ordered by how likely they are to need touching.
 | 5 | Sensor-block LID | `services.rs` `LID_ALL_SENSORS` | 0x08 | 7F 21 xx → LID sweep |
 | 6 | Header form for data requests | `services.rs` `Requests::mode` | length byte (`0x80` + len) | ECU ignores requests |
 | 7 | DTC request group bytes | `services.rs` `ReadDtcsByStatus` | `00 FF 00` | 7F 18 xx → try `00 00 00` |
-| 8 | DTC record stride (status byte present?) | `dtc.rs` `STRIDE` | 3 | garbled DTC list |
+| 8 | DTC record stride (status byte present?) | `dtc.rs` `STRIDE` | 3 | no DTCs, log says "no usable answer to the DTC read" |
 | 9 | Response timeout | `timing.rs` `RESPONSE_TIMEOUT_MS` | 300 ms | responses discarded / slow reconnect |
 | 10 | Poll interval | `timing.rs` `POLL_INTERVAL_MS` | 100 ms | NRC 0x21 Busy → raise |
 | 11 | OBD standard byte (PID 0x1C) | `pid.rs` `OBD_STANDARD` | 0x05 not-compliant | WingMan refuses → 0x06 EOBD |
