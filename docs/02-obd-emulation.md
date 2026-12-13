@@ -20,9 +20,9 @@ ISO 15765-4, 11-bit, 500 kbit/s. We are ECU #1:
 
 | Mode | Behaviour |
 |---|---|
-| 01 | Live data from the SDS snapshot cache (see PID table). Bitmaps always answered; data PIDs go silent while the K-Line session is down, so the WingMan sees "no data" rather than fake zeros. |
-| 03 | Stored DTCs, passed through from KWP 0x58 responses (same SAE encoding). |
-| 04 | Answers `44`, signals the poller to send KWP clearDiagnosticInformation. |
+| 01 | Live data from the SDS snapshot cache (see PID table), up to six PIDs per request. Bitmaps always answered; data PIDs go silent while the K-Line session is down or the snapshot is older than 1 s, so the WingMan sees "no data" rather than fake zeros. |
+| 03 | Stored DTCs, passed through from KWP 0x58 responses (same SAE encoding). While the DTCs are unknown (not read yet, or the ECU refuses the request): silence on a functional request, NRC 0x22 on a physical one; PID 0x01 stays silent too. |
+| 04 | Answers `44` and signals the poller to send KWP clearDiagnosticInformation. `44` means "requested": if the ECU then refuses, the serial log says so and the codes stay in mode 03. Without live ECU data: NRC 0x22, nothing is queued. |
 | 07 | Always "0 pending" (SDS gives no stored/pending distinction). |
 | 09 | PID 00 (supported), PID 02 (VIN, multi-frame). VIN is `config::VIN` — TUNE: set the real one. |
 | other | Functional: silence. Physical: NRC 0x11. |
@@ -48,8 +48,8 @@ the list, so editing it is the only step to add/remove a PID.
 ## ISO-TP
 
 Minimal subset (`obd::isotp`): SF RX; SF/FF+CF TX with FlowControl
-(block size + STmin honoured). Only VIN (20 bytes) and >2-DTC mode-03
-responses ever go multi-frame. Padding byte 0x00 (TUNE in `obd/src/lib.rs`).
+(block size + STmin honoured). Only VIN (20 bytes), >2-DTC mode-03
+and multi-PID mode-01 responses ever go multi-frame. Padding byte 0x00 (TUNE in `obd/src/lib.rs`).
 
 ## M2 bench sniff — the critical unknown
 

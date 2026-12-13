@@ -1,7 +1,7 @@
 //! Suzuki SDS (K-Line) → OBD-II/CAN gateway firmware for ESP32-C3.
 //!
 //! Task layout:
-//! * `sds_poller` — K-Line client, refreshes shared snapshot ~10 Hz
+//! * `sds_poller` — K-Line client, refreshes shared snapshot at 6–7 Hz
 //! * `obd_server` — emulated OBD-II ECU on TWAI @ 500 kbit/s
 //! * `net_task` / `dhcp_server` / `http_server` — Wi-Fi debug console
 //!
@@ -26,12 +26,15 @@ use embassy_net::{Ipv4Cidr, StackResources, StaticConfigV4};
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
 use esp_hal::interrupt::software::SoftwareInterruptControl;
+use esp_hal::peripherals::WIFI;
 use esp_hal::rng::Rng;
 use esp_hal::timer::timg::TimerGroup;
 use esp_hal::twai::{self, TwaiMode};
 use esp_hal::uart::{Config as UartConfig, RxConfig, Uart};
 use esp_radio::wifi::ap::AccessPointConfig;
-use esp_radio::wifi::{Config as WifiConfig, ControllerConfig};
+use esp_radio::wifi::{
+    AuthenticationMethod, Config as WifiConfig, ControllerConfig, WifiController, WifiError,
+};
 use static_cell::StaticCell;
 
 use crate::state::SharedState;
@@ -81,14 +84,41 @@ async fn main(spawner: Spawner) {
     spawner.spawn(tasks::sds_poller::sds_poller(uart, &STATE).unwrap());
     spawner.spawn(tasks::obd_server::obd_server(twai, &STATE).unwrap());
 
-    // ── Wi-Fi console ──────────────────────────────────────────────────
-    let ap_config =
-        WifiConfig::AccessPoint(AccessPointConfig::default().with_ssid(config::console::SSID));
-    let (_controller, interfaces) = esp_radio::wifi::new(
-        peripherals.WIFI,
+    // The console is a debugging aid: without it the gateway still works.
+    let _wifi = match start_console(&spawner, peripherals.WIFI) {
+        Ok(controller) => Some(controller),
+        Err(e) => {
+            log::error!("wifi init failed, running without console: {e:?}");
+            None
+        }
+    };
+
+    // Returning would drop the controller, and that switches Wi-Fi off.
+    core::future::pending::<()>().await
+}
+
+/// Bring up the Wi-Fi access point and spawn the debug console tasks.
+///
+/// The access point only lives as long as the returned controller.
+///
+/// # Errors
+///
+/// Returns the driver error if Wi-Fi cannot be initialised; no console task
+/// is running in that case.
+fn start_console(
+    spawner: &Spawner,
+    wifi: WIFI<'static>,
+) -> Result<WifiController<'static>, WifiError> {
+    let ap_config = WifiConfig::AccessPoint(
+        AccessPointConfig::default()
+            .with_ssid(config::console::SSID)
+            .with_auth_method(AuthenticationMethod::Wpa2Personal)
+            .with_password(config::console::PASSWORD.into()),
+    );
+    let (controller, interfaces) = esp_radio::wifi::new(
+        wifi,
         ControllerConfig::default().with_initial_config(ap_config),
-    )
-    .expect("wifi init");
+    )?;
 
     let gw_ip = Ipv4Addr::from_str(config::console::GW_IP).unwrap();
     let net_config = embassy_net::Config::ipv4_static(StaticConfigV4 {
@@ -117,4 +147,13 @@ async fn main(spawner: Spawner) {
         config::console::SSID,
         config::console::GW_IP
     );
+
+    Ok(controller)
+}
+
+/// Called by `esp-backtrace` after a panic has been printed. Resets the chip:
+/// on the bike a restart beats a dead gateway.
+#[no_mangle]
+extern "Rust" fn custom_halt() -> ! {
+    esp_hal::system::software_reset()
 }

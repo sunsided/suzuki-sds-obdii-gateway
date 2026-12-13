@@ -9,7 +9,7 @@ This project builds an ESP32-C3-based gateway that:
 2. Acts as an OBD-II **server** (emulated ECU) on CAN, answering the WingMan's standard PID requests from a cached snapshot.
 3. Extras: Wi-Fi debug console, raw SDS frame logger, DTC translation (Suzuki codes → OBD-II mode 03).
 
-**Architecture decision (user question — proactive fetching):** The gateway polls the ECU proactively and independently of the WingMan. A background task refreshes a full SDS data snapshot ~10×/second (one request/response cycle ≈ 60–80 ms at 10.4 kbaud). OBD requests on CAN are answered from this cache in <5 ms. The WingMan still *polls* (OBD-II is strictly request/response — an emulated ECU must not spontaneously push mode-01 responses), but it never waits on the K-Line. Latency is a non-issue for tracker telemetry.
+**Architecture decision (user question — proactive fetching):** The gateway polls the ECU proactively and independently of the WingMan. A background task refreshes a full SDS data snapshot 6–7×/second (one poll cycle ≈ 150 ms at 10.4 kbaud, including the mandatory gap between requests). OBD requests on CAN are answered from this cache in <5 ms. The WingMan still *polls* (OBD-II is strictly request/response — an emulated ECU must not spontaneously push mode-01 responses), but it never waits on the K-Line. Latency is a non-issue for tracker telemetry.
 
 Decisions already made with the user:
 - **Firmware:** Rust, `no_std`, embassy + esp-hal.
@@ -58,7 +58,7 @@ docs/              # protocol notes, decoded SDS byte map, WingMan sniff logs
 
 Embassy tasks in `firmware/`:
 
-1. **`sds_poller`** — owns UART1 + L9637D. Fast-init (25 ms low / 25 ms high on K, then StartCommunication `0x81`), target address 0x12, source 0xF1. Then loops: `ReadDataByLocalIdentifier 0x08` (full sensor block) at ~10 Hz, `TesterPresent 0x3E` keep-alive, periodic DTC read (KWP `0x18`). Writes decoded values into a shared `watch`/`mutex` cache. Handles ignition-off/bus-silence with re-init and backoff.
+1. **`sds_poller`** — owns UART1 + L9637D. Fast-init (25 ms low / 25 ms high on K, then StartCommunication `0x81`), target address 0x12, source 0xF1. Then loops: `ReadDataByLocalIdentifier 0x08` (full sensor block) at 6–7 Hz, which also keeps the session alive, periodic DTC read (KWP `0x18`). Writes decoded values into a shared `watch`/`mutex` cache. Handles ignition-off/bus-silence with re-init and backoff.
 2. **`obd_server`** — owns TWAI @ 500 kbit/s, 11-bit IDs. Listens on functional 0x7DF + physical 0x7E0, responds as 0x7E8. Implements: mode 01 (supported-PID bitmaps + RPM 0x0C, speed 0x0D, coolant 0x05, TPS 0x11, IAT 0x0F, battery via 0x42, MAP 0x0B if available), mode 03 (translated DTCs), mode 09 (VIN — multi-frame ISO-TP; VIN can be read from SDS or configured). Single-frame responses cover almost everything; ISO-TP only needed for VIN → implement the minimal subset.
 3. **`console`** — esp-wifi AP mode + embassy-net + picoserve: one page with live cached values, SDS link state, recent raw frames; endpoint to download the frame log.
 4. **`logger`** — ring buffer of raw SDS frames in RAM, flushed to a flash partition (esp-storage / sequential-storage crate); used to reverse-engineer/verify byte offsets against the dash.

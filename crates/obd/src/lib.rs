@@ -5,7 +5,7 @@
 //! * requests: functional 0x7DF or physical 0x7E0, 11-bit, 500 kbit/s
 //! * responses: 0x7E8
 //!
-//! Sans-io: [`server::Server::handle`] maps a received ISO-TP payload to a
+//! Sans-io: [`server::handle`] maps a received ISO-TP payload to a
 //! response payload; [`isotp`] segments payloads into CAN frames. The
 //! firmware moves frames between this crate and the TWAI peripheral.
 

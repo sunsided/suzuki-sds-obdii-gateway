@@ -1065,6 +1065,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "hardware-commands"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2dc68ed8976f1d2126cce56b54f2ce99f6ece441ee4ea31ff1801e5c331112f3"
+dependencies = [
+ "hardware-registers",
+]
+
+[[package]]
+name = "hardware-registers"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f6b7a0672de33183ac8ab7ba2c3be881a8e35cada29636a08f3bc76680085188"
+
+[[package]]
 name = "hash32"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1529,6 +1544,9 @@ checksum = "e1cf6437eb19a8f4a6cc0f7dca544973b0b78843adbfeb3683d1a94a0024a294"
 [[package]]
 name = "sds"
 version = "0.1.0"
+dependencies = [
+ "hardware-commands",
+]
 
 [[package]]
 name = "serde"
@@ -1668,12 +1686,10 @@ dependencies = [
 name = "suzuki-canbus-firmware"
 version = "0.1.0"
 dependencies = [
- "critical-section",
  "edge-dhcp",
  "edge-nal",
  "edge-nal-embassy",
  "embassy-executor",
- "embassy-futures",
  "embassy-net",
  "embassy-sync 0.8.0",
  "embassy-time",
@@ -1686,6 +1702,7 @@ dependencies = [
  "esp-println",
  "esp-radio",
  "esp-rtos",
+ "hardware-commands",
  "heapless 0.9.3",
  "log",
  "obd",

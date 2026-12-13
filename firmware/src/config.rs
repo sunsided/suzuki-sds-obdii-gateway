@@ -26,10 +26,14 @@ pub mod console {
     pub const GW_IP: &str = "192.168.4.1";
     /// HTTP port.
     pub const PORT: u16 = 80;
-    // NOTE: the AP is currently OPEN (no WPA2) because the esp-radio
-    // AccessPointConfig password API needs verifying on real hardware first.
-    // TODO(M3): add `.with_password()` + auth method once confirmed, then
-    // consider an auto-off timer for street use (docs/05-tunables.md).
+    /// TUNE: WPA2 passphrase, 8 to 63 characters. This default is public;
+    /// change it before street use (docs/05-tunables.md).
+    pub const PASSWORD: &str = "vstrom-gw-sds";
+
+    const _: () = assert!(
+        PASSWORD.len() >= 8 && PASSWORD.len() <= 63,
+        "WPA2 passphrases are 8 to 63 characters long"
+    );
 }
 
 /// TUNE: reported VIN (mode 09 PID 02). Replace with the bike's real VIN —

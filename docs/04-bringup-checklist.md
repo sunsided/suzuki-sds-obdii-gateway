@@ -9,7 +9,7 @@ bike with an unverified stage.
 - [ ] `cd firmware && cargo build --release`.
 - [ ] Flash DevKitM-1 (`cargo run --release`, needs `cargo install espflash`).
 - [ ] Serial log shows `gateway up`, SDS reinit attempts cycling.
-- [ ] Wi-Fi AP `vstrom-gw` visible; http://192.168.4.1/ shows dashboard
+- [ ] Wi-Fi AP `vstrom-gw` visible, joins with `config::console::PASSWORD`; http://192.168.4.1/ shows dashboard
       with link **down** (expected — nothing connected).
 
 ## 1. K-Line loopback (bench, no bike)
@@ -56,6 +56,8 @@ bike with an unverified stage.
 
 * Status LED (rev A board): currently unused by firmware — TODO wire to
   link state in `main.rs` once an LED exists.
-* Wi-Fi console is an OPEN AP — do not leave enabled permanently on the
-  street build (docs/05-tunables.md).
-* `espflash monitor` over USB works while the board runs from 12 V.
+* The default Wi-Fi password (`firmware/src/config.rs`) is public — change it
+  before street use (docs/05-tunables.md).
+* Rev A board: `espflash monitor` over USB works while it runs from 12 V (USB
+  VBUS is unconnected). DevKitM-1 rig: never power it from USB and the buck's
+  3V3 at once — unplug the 3V3 jumper before connecting USB.

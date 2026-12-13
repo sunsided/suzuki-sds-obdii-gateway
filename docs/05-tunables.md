@@ -19,26 +19,25 @@ ordered by how likely they are to need touching.
 | 4 | ECM address | `crates/sds/src/lib.rs` `ECU_ADDR` | 0x12 | no fast-init answer |
 | 5 | Sensor-block LID | `services.rs` `LID_ALL_SENSORS` | 0x08 | 7F 21 xx → LID sweep |
 | 6 | Header form for data requests | `services.rs` `Requests::mode` | length byte (`0x80` + len) | ECU ignores requests |
-| 7 | DTC request group bytes | `services.rs` `read_dtcs` | `00 FF 00` | 7F 18 xx → try `00 00 00` |
+| 7 | DTC request group bytes | `services.rs` `ReadDtcsByStatus` | `00 FF 00` | 7F 18 xx → try `00 00 00` |
 | 8 | DTC record stride (status byte present?) | `dtc.rs` `STRIDE` | 3 | garbled DTC list |
-| 9 | TesterPresent response bit | `services.rs` | no-response (0x02) | session drops when idle |
-| 10 | Response timeout | `timing.rs` `RESPONSE_TIMEOUT_MS` | 300 ms | responses discarded / slow reconnect |
-| 11 | Poll interval | `timing.rs` `POLL_INTERVAL_MS` | 100 ms | NRC 0x21 Busy → raise |
-| 12 | OBD standard byte (PID 0x1C) | `pid.rs` `OBD_STANDARD` | 0x05 not-compliant | WingMan refuses → 0x06 EOBD |
-| 13 | 29-bit OBD addressing | `obd_server.rs` | not implemented | sniff shows 18DB33F1 |
-| 14 | CAN termination | JP1 on board / breakout jumper | open | CAN errors on bench |
-| 15 | ISO-TP padding byte | `obd/src/lib.rs` `PADDING` | 0x00 | pedantic tester |
+| 9 | Response timeout | `timing.rs` `RESPONSE_TIMEOUT_MS` | 300 ms | responses discarded / slow reconnect |
+| 10 | Poll interval | `timing.rs` `POLL_INTERVAL_MS` | 100 ms | NRC 0x21 Busy → raise |
+| 11 | OBD standard byte (PID 0x1C) | `pid.rs` `OBD_STANDARD` | 0x05 not-compliant | WingMan refuses → 0x06 EOBD |
+| 12 | 29-bit OBD addressing | `obd_server.rs` | not implemented | sniff shows 18DB33F1 |
+| 13 | CAN termination | JP1 on board / breakout jumper | open | CAN errors on bench |
+| 14 | ISO-TP padding byte | `obd/src/lib.rs` `PADDING` | 0x00 | pedantic tester |
 
 ## Deliberate simplifications (revisit later)
 
 | # | What | Notes |
 |--:|---|---|
-| 16 | Wi-Fi AP is open + always on | Add WPA2 (`AccessPointConfig` password API — verify on hardware) and an auto-off timer before street use. `firmware/src/config.rs` |
-| 17 | Frame log is RAM-only (64 entries) | Flash persistence (`sequential-storage`) deferred; enough for interactive M1 work via `/log.txt` |
-| 18 | Status LED unused | Wire to link state once rev A board exists |
-| 19 | Mode 07 always "none pending" | SDS has no pending concept |
-| 20 | FC-Wait / Overflow abort the transfer | Tester will simply re-request |
-| 21 | Case dimensions provisional | `case/gateway_case.scad` — update from routed board |
+| 15 | Wi-Fi AP always on, public default password | Set your own `config::console::PASSWORD`; consider an auto-off timer before street use. WPA2 itself still needs checking on hardware. `firmware/src/config.rs` |
+| 16 | Frame log is RAM-only (64 entries) | Flash persistence (`sequential-storage`) deferred; enough for interactive M1 work via `/log.txt` |
+| 17 | Status LED unused | Wire to link state once rev A board exists |
+| 18 | Mode 07 always "none pending" | SDS has no pending concept |
+| 19 | FC-Wait / Overflow abort the transfer | Tester will simply re-request |
+| 20 | Case dimensions provisional | `case/gateway_case.scad` — update from routed board |
 
 ## Hardware verification gates (from hardware/README.md)
 

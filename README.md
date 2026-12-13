@@ -6,7 +6,7 @@ WingMan Pro can read live data from it.
 
 ```
 Suzuki ECU ── K-Line/SDS ── [ESP32-C3 gateway] ── CAN/OBD-II ── WingMan Pro
-                             continuous ~10 Hz      answered from cache
+                             continuous 6–7 Hz      answered from cache
                              background polling      in <5 ms
 ```
 

@@ -1,15 +1,19 @@
 //! K-Line task: owns the UART, keeps the SDS session alive, refreshes the
-//! shared snapshot ~10×/s and mirrors DTCs.
+//! shared snapshot at 6–7 Hz and mirrors DTCs.
 //!
 //! This is the "proactive fetch" half of the gateway: the WingMan's OBD
 //! requests are answered from the cache this task maintains, never by
 //! querying the ECU on demand.
 
-use embassy_time::{with_timeout, Duration, Instant, Timer};
+use embassy_time::{with_deadline, Duration, Instant, Timer};
 use esp_hal::uart::Uart;
 use esp_hal::Async;
+use hardware_commands::Query;
 use portable_atomic::Ordering;
-use sds::services::{RequestBuf, Requests};
+use sds::services::{
+    ClearDiagnosticInformation, ReadDataByLocalId, ReadDtcsByStatus, RequestBuf, Requests,
+    LID_ALL_SENSORS,
+};
 use sds::timing;
 use sds::{Decoder, SdsLayout, SensorSnapshot, Session, SessionEvent, SessionState};
 
@@ -18,6 +22,11 @@ use crate::state::{Dir, SharedState};
 /// TUNE: the byte map under test. Swap for a locally-adjusted layout during
 /// M1 bring-up.
 const LAYOUT: SdsLayout = SdsLayout::DL650A_L7;
+
+/// The request for the live data block.
+const READ_ALL_SENSORS: ReadDataByLocalId = ReadDataByLocalId {
+    lid: LID_ALL_SENSORS,
+};
 
 /// Fast-init low pulse, in UART bit times: 25 ms at 10,400 baud = 260 bits.
 const BREAK_BITS: u32 = (timing::BAUD as u64 * timing::FAST_INIT_LOW_MS / 1000) as u32;
@@ -30,10 +39,22 @@ fn now_ms() -> u32 {
 /// returned out of the decode loop without borrowing the decoder.
 enum Event {
     Connected,
-    SensorData { len: usize, buf: [u8; 255] },
-    DtcData { len: usize, buf: [u8; 255] },
+    SensorData {
+        len: usize,
+        buf: [u8; 255],
+    },
+    DtcData {
+        len: usize,
+        buf: [u8; 255],
+    },
     Busy,
-    Rejected { sid: u8, nrc: u8 },
+    /// The real response is still to come, see [`SessionEvent::Pending`].
+    Pending,
+    Rejected {
+        sid: u8,
+        nrc: u8,
+    },
+    /// A positive response without data of interest, e.g. to clear-DTCs.
     Other,
 }
 
@@ -64,11 +85,9 @@ pub async fn sds_poller(mut uart: Uart<'static, Async>, state: &'static SharedSt
                 Timer::after(Duration::from_millis(timing::FAST_INIT_IDLE_MS)).await;
 
                 // Fast init: 25 ms low (UART break), 25 ms high (idle).
+                // `send_break` blocks until the low phase is over.
                 uart.send_break(BREAK_BITS);
-                Timer::after(Duration::from_millis(
-                    timing::FAST_INIT_LOW_MS + timing::FAST_INIT_HIGH_MS,
-                ))
-                .await;
+                Timer::after(Duration::from_millis(timing::FAST_INIT_HIGH_MS)).await;
 
                 let Ok(frame) = requests.start_communication(&mut buf) else {
                     continue;
@@ -78,7 +97,6 @@ pub async fn sds_poller(mut uart: Uart<'static, Async>, state: &'static SharedSt
                     continue;
                 }
                 session.sent_init();
-                decoder.reset();
 
                 match read_response(&mut uart, &mut decoder, &mut session, state).await {
                     Some(Event::Connected) => {
@@ -97,9 +115,17 @@ pub async fn sds_poller(mut uart: Uart<'static, Async>, state: &'static SharedSt
                 // Serve a pending OBD mode-04 clear first, if any.
                 if state.clear_dtcs.signaled() {
                     state.clear_dtcs.reset();
-                    if let Ok(frame) = requests.clear_dtcs(&mut buf) {
+                    if let Ok(frame) = requests.encode(&ClearDiagnosticInformation, &mut buf) {
                         let _ = send(&mut uart, frame, state).await;
-                        let _ = read_response(&mut uart, &mut decoder, &mut session, state).await;
+                        let event =
+                            read_response(&mut uart, &mut decoder, &mut session, state).await;
+                        if !matches!(event, Some(Event::Other)) {
+                            log::warn!("ECU did not confirm the DTC clear");
+                            state.stats.sds_errors.fetch_add(1, Ordering::Relaxed);
+                        }
+
+                        // Re-read right away, so mode 03 shows the outcome.
+                        last_dtc_poll = None;
                         Timer::after(Duration::from_millis(timing::INTER_REQUEST_GAP_MS)).await;
                     }
                 }
@@ -110,15 +136,22 @@ pub async fn sds_poller(mut uart: Uart<'static, Async>, state: &'static SharedSt
                 });
                 if dtcs_due {
                     last_dtc_poll = Some(Instant::now());
-                    if let Ok(frame) = requests.read_dtcs(&mut buf) {
-                        if send(&mut uart, frame, state).await.is_ok() {
-                            if let Some(Event::DtcData { len, buf: payload }) =
-                                read_response(&mut uart, &mut decoder, &mut session, state).await
-                            {
-                                if let Some(list) = sds::dtc::parse(&payload[..len]) {
-                                    state.set_dtcs(list).await;
-                                }
+                    if let Ok(frame) = requests.encode(&ReadDtcsByStatus, &mut buf) {
+                        let _ = send(&mut uart, frame, state).await;
+                        let event =
+                            read_response(&mut uart, &mut decoder, &mut session, state).await;
+                        let list = match event {
+                            Some(Event::DtcData { len, buf: payload }) => {
+                                ReadDtcsByStatus::decode(&payload[..len]).ok()
                             }
+                            _ => None,
+                        };
+
+                        if let Some(list) = list {
+                            state.set_dtcs(list).await;
+                        } else {
+                            log::warn!("no usable answer to the DTC read");
+                            state.stats.sds_errors.fetch_add(1, Ordering::Relaxed);
                         }
                     }
                     Timer::after(Duration::from_millis(timing::INTER_REQUEST_GAP_MS)).await;
@@ -126,14 +159,18 @@ pub async fn sds_poller(mut uart: Uart<'static, Async>, state: &'static SharedSt
 
                 // The main event: full sensor block.
                 let cycle_started = Instant::now();
-                if let Ok(frame) = requests.read_all_sensors(&mut buf) {
+                if let Ok(frame) = requests.encode(&READ_ALL_SENSORS, &mut buf) {
                     if send(&mut uart, frame, state).await.is_ok() {
                         match read_response(&mut uart, &mut decoder, &mut session, state).await {
                             Some(Event::SensorData { len, buf: data }) => {
-                                let snap = SensorSnapshot::decode(&LAYOUT, &data[..len]);
-                                state.set_snapshot(snap).await;
                                 state.set_link(true);
-                                state.stats.sds_polls_ok.fetch_add(1, Ordering::Relaxed);
+                                if let Some(snap) = SensorSnapshot::decode(&LAYOUT, &data[..len]) {
+                                    state.set_snapshot(snap).await;
+                                    state.stats.sds_polls_ok.fetch_add(1, Ordering::Relaxed);
+                                } else {
+                                    log::warn!("sensor block too short for LAYOUT: {len} bytes");
+                                    state.stats.sds_errors.fetch_add(1, Ordering::Relaxed);
+                                }
                             }
                             Some(Event::Busy) => {
                                 // ECU wants a breather; skip this cycle.
@@ -176,70 +213,81 @@ async fn send(
 
 /// Read until one meaningful (non-echo) session event or timeout.
 ///
-/// The K-Line echoes our own transmission back at us; `Session::on_frame`
-/// classifies those as `Echo` (they are addressed *to* the ECU) and we keep
-/// reading.
+/// "Response pending" only extends the timeout: the request is still running
+/// and sending the next one now would collide with the real response.
 async fn read_response(
     uart: &mut Uart<'static, Async>,
     decoder: &mut Decoder,
     session: &mut Session,
     state: &'static SharedState,
 ) -> Option<Event> {
-    let deadline = Duration::from_millis(timing::RESPONSE_TIMEOUT_MS);
-    let mut rx = [0u8; 64];
+    let started = Instant::now();
+    let mut deadline = started + Duration::from_millis(timing::RESPONSE_TIMEOUT_MS);
 
-    let result = with_timeout(deadline, async {
-        loop {
-            let n = match uart.read_async(&mut rx).await {
-                Ok(n) => n,
-                Err(e) => {
-                    log::debug!("uart rx error: {e:?}");
-                    continue;
-                }
-            };
-            for &b in &rx[..n] {
-                match decoder.push(b) {
-                    Ok(Some(frame)) => {
-                        state
-                            .frame_log
-                            .lock()
-                            .await
-                            .push(now_ms(), Dir::Rx, frame.payload);
-                        match session.on_frame(&frame) {
-                            SessionEvent::Echo | SessionEvent::Ignored => continue,
-                            SessionEvent::Connected { .. } => return Event::Connected,
-                            SessionEvent::SensorData { data, .. } => {
-                                return Event::copied(data, |len, buf| Event::SensorData {
-                                    len,
-                                    buf,
-                                })
-                            }
-                            SessionEvent::DtcData { payload } => {
-                                return Event::copied(payload, |len, buf| Event::DtcData {
-                                    len,
-                                    buf,
-                                })
-                            }
-                            SessionEvent::OtherPositive { .. } => return Event::Other,
-                            SessionEvent::Busy => return Event::Busy,
-                            SessionEvent::Rejected { sid, nrc } => {
-                                return Event::Rejected { sid, nrc }
-                            }
-                        }
-                    }
-                    Ok(None) => {}
-                    Err(_) => log::debug!("k-line checksum error"),
-                }
+    // Leftovers of an aborted frame would swallow this response.
+    decoder.reset();
+
+    loop {
+        match with_deadline(deadline, next_event(uart, decoder, session, state)).await {
+            Ok(Event::Pending) => {
+                deadline = started + Duration::from_millis(timing::PENDING_TIMEOUT_MS);
+            }
+            Ok(event) => return Some(event),
+            Err(_) => {
+                session.on_timeout();
+                return None;
             }
         }
-    })
-    .await;
+    }
+}
 
-    match result {
-        Ok(event) => Some(event),
-        Err(_) => {
-            session.on_timeout();
-            None
+/// Wait for the next non-echo session event.
+///
+/// The K-Line echoes our own transmission back at us; `Session::on_frame`
+/// classifies those as `Echo` (they are addressed *to* the ECU) and we keep
+/// reading.
+async fn next_event(
+    uart: &mut Uart<'static, Async>,
+    decoder: &mut Decoder,
+    session: &mut Session,
+    state: &'static SharedState,
+) -> Event {
+    let mut rx = [0u8; 64];
+
+    loop {
+        let n = match uart.read_async(&mut rx).await {
+            Ok(n) => n,
+            Err(e) => {
+                log::debug!("uart rx error: {e:?}");
+                continue;
+            }
+        };
+        for &b in &rx[..n] {
+            match decoder.push(b) {
+                Ok(Some(frame)) => {
+                    state
+                        .frame_log
+                        .lock()
+                        .await
+                        .push(now_ms(), Dir::Rx, frame.payload);
+                    match session.on_frame(&frame) {
+                        SessionEvent::Echo | SessionEvent::Ignored => continue,
+                        SessionEvent::Connected { .. } => return Event::Connected,
+                        SessionEvent::SensorData { data, .. } => {
+                            return Event::copied(data, |len, buf| Event::SensorData { len, buf })
+                        }
+                        SessionEvent::DtcData { data } => {
+                            return Event::copied(data, |len, buf| Event::DtcData { len, buf })
+                        }
+                        SessionEvent::OtherPositive { .. } => return Event::Other,
+                        SessionEvent::Busy => return Event::Busy,
+                        SessionEvent::Pending => return Event::Pending,
+                        SessionEvent::Rejected { sid, nrc } => return Event::Rejected { sid, nrc },
+                    }
+                }
+                Ok(None) => {}
+                Err(_) => log::debug!("k-line checksum error"),
+            }
         }
     }
 }

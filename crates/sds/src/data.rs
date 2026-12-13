@@ -79,7 +79,8 @@ impl FieldSpec {
 }
 
 /// Byte map of the LID 0x08 data block. `None` = field not present / not yet
-/// located; the decoder then leaves the snapshot field at its default.
+/// located; the decoder then reports 0, so also drop the matching PID from
+/// `obd::pid::SUPPORTED`.
 #[derive(Debug, Clone, Copy)]
 pub struct SdsLayout {
     /// Engine speed, output unit: RPM.
@@ -207,41 +208,28 @@ pub struct SensorSnapshot {
 impl SensorSnapshot {
     /// Decode from the data area of a positive LID 0x08 response
     /// (payload minus the leading `61 08`).
-    pub fn decode(layout: &SdsLayout, data: &[u8]) -> Self {
-        let mut s = SensorSnapshot {
+    ///
+    /// Returns `None` if the block is too short for any field in `layout`, so
+    /// a missing byte is never reported as a real zero. Fields the layout
+    /// itself leaves out (`None`) decode to 0.
+    pub fn decode(layout: &SdsLayout, data: &[u8]) -> Option<Self> {
+        let field = |spec: Option<FieldSpec>| spec.map_or(Some(0), |f| f.decode(data));
+        let byte = |spec| field(spec).map(|v| v.clamp(0, 255) as u8);
+        let word = |spec| field(spec).map(|v| v.clamp(0, 65_535) as u16);
+        let temperature = |spec| field(spec).map(|v| v.clamp(-40, 215) as i16);
+
+        Some(Self {
             valid: true,
-            ..Default::default()
-        };
-        let clamp_u8 = |v: i32| v.clamp(0, 255) as u8;
-        let clamp_u16 = |v: i32| v.clamp(0, 65_535) as u16;
-        if let Some(v) = layout.rpm.and_then(|f| f.decode(data)) {
-            s.rpm = clamp_u16(v);
-        }
-        if let Some(v) = layout.tps_pct.and_then(|f| f.decode(data)) {
-            s.tps_pct = v.clamp(0, 100) as u8;
-        }
-        if let Some(v) = layout.ect_c.and_then(|f| f.decode(data)) {
-            s.ect_c = v.clamp(-40, 215) as i16;
-        }
-        if let Some(v) = layout.iat_c.and_then(|f| f.decode(data)) {
-            s.iat_c = v.clamp(-40, 215) as i16;
-        }
-        if let Some(v) = layout.iap_kpa.and_then(|f| f.decode(data)) {
-            s.iap_kpa = clamp_u8(v);
-        }
-        if let Some(v) = layout.baro_kpa.and_then(|f| f.decode(data)) {
-            s.baro_kpa = clamp_u8(v);
-        }
-        if let Some(v) = layout.batt_mv.and_then(|f| f.decode(data)) {
-            s.batt_mv = clamp_u16(v);
-        }
-        if let Some(v) = layout.speed_kmh.and_then(|f| f.decode(data)) {
-            s.speed_kmh = clamp_u8(v);
-        }
-        if let Some(v) = layout.gear.and_then(|f| f.decode(data)) {
-            s.gear = clamp_u8(v);
-        }
-        s
+            rpm: word(layout.rpm)?,
+            tps_pct: byte(layout.tps_pct)?.min(100),
+            ect_c: temperature(layout.ect_c)?,
+            iat_c: temperature(layout.iat_c)?,
+            iap_kpa: byte(layout.iap_kpa)?,
+            baro_kpa: byte(layout.baro_kpa)?,
+            batt_mv: word(layout.batt_mv)?,
+            speed_kmh: byte(layout.speed_kmh)?,
+            gear: byte(layout.gear)?,
+        })
     }
 }
 
@@ -276,7 +264,7 @@ mod tests {
 
     #[test]
     fn decodes_synthetic_block() {
-        let s = SensorSnapshot::decode(&SdsLayout::DL650A_L7, &synthetic());
+        let s = SensorSnapshot::decode(&SdsLayout::DL650A_L7, &synthetic()).unwrap();
         assert!(s.valid);
         assert_eq!(s.rpm, 4620);
         assert_eq!(s.tps_pct, 100);
@@ -313,12 +301,23 @@ mod tests {
         );
     }
 
+    /// Truncated data must neither panic nor turn into fake zeros.
     #[test]
-    fn short_block_is_safe() {
-        // Truncated data must not panic; missing fields stay default.
-        let s = SensorSnapshot::decode(&SdsLayout::DL650A_L7, &[0u8; 10]);
-        assert!(s.valid);
-        assert_eq!(s.rpm, 0);
-        assert_eq!(s.speed_kmh, 0);
+    fn short_block_is_rejected() {
+        let block = synthetic();
+        // Gear at offset 27 is the last field of the layout.
+        assert!(SensorSnapshot::decode(&SdsLayout::DL650A_L7, &block[..27]).is_none());
+        assert!(SensorSnapshot::decode(&SdsLayout::DL650A_L7, &block[..28]).is_some());
+    }
+
+    /// A field the layout leaves out does not invalidate the block.
+    #[test]
+    fn unmapped_field_is_not_an_error() {
+        let layout = SdsLayout {
+            gear: None,
+            ..SdsLayout::DL650A_L7
+        };
+        let s = SensorSnapshot::decode(&layout, &synthetic()[..27]).unwrap();
+        assert_eq!((s.speed_kmh, s.gear), (88, 0));
     }
 }

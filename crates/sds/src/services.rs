@@ -1,14 +1,15 @@
-//! KWP2000 service IDs and request builders as used by Suzuki SDS.
+//! KWP2000 services as used by Suzuki SDS.
+//!
+//! Each service is a [`Command`]: its opcode is the service ID, its
+//! parameters are the bytes that follow. [`Requests`] frames them.
 
-use crate::frame::{encode, FrameError, HeaderMode, MAX_FRAME};
+use hardware_commands::{Command, Parameters, Query, ToBits};
+
+use crate::dtc::DtcList;
+use crate::frame::{encode, FrameError, HeaderMode, MAX_FRAME, MAX_PAYLOAD};
 use crate::{ECU_ADDR, TESTER_ADDR};
 
-pub const SID_START_COMMUNICATION: u8 = 0x81;
-pub const SID_STOP_COMMUNICATION: u8 = 0x82;
-pub const SID_TESTER_PRESENT: u8 = 0x3E;
-pub const SID_READ_DATA_BY_LOCAL_ID: u8 = 0x21;
-pub const SID_READ_DTC_BY_STATUS: u8 = 0x18;
-pub const SID_CLEAR_DIAG_INFORMATION: u8 = 0x14;
+/// Service ID of a negative response: `7F <request SID> <nrc>`.
 pub const SID_NEGATIVE_RESPONSE: u8 = 0x7F;
 
 /// Positive responses are `SID + 0x40`.
@@ -17,21 +18,106 @@ pub const POSITIVE_OFFSET: u8 = 0x40;
 /// Local identifier of the "all sensors" data block.
 ///
 /// TUNE: 0x08 is the community-documented SDS live-data block across Suzuki
-/// EFI bikes. If `read_all_sensors` gets a negative response (0x7F 0x21 ..),
+/// EFI bikes. If it gets a negative response (0x7F 0x21 ..),
 /// sweep LIDs 0x00..=0x10 with the logger and inspect what comes back.
 pub const LID_ALL_SENSORS: u8 = 0x08;
 
 /// KWP2000 negative response codes we care about.
 pub mod nrc {
-    pub const GENERAL_REJECT: u8 = 0x10;
-    pub const SERVICE_NOT_SUPPORTED: u8 = 0x11;
-    pub const SUBFUNCTION_NOT_SUPPORTED: u8 = 0x12;
+    /// ECU is busy; the request was dropped and must be sent again.
     pub const BUSY_REPEAT_REQUEST: u8 = 0x21;
+    /// A previously started routine is still running.
     pub const ROUTINE_NOT_COMPLETE: u8 = 0x23;
+    /// Request accepted; the real response follows later, unprompted.
+    pub const RESPONSE_PENDING: u8 = 0x78;
 }
 
-/// A request builder bound to the standard SDS addresses.
+/// startCommunication: opens the session right after the fast-init pattern.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StartCommunication;
+
+impl Command for StartCommunication {
+    type Opcode = u8;
+    const OPCODE: u8 = 0x81;
+}
+
+impl ToBits for StartCommunication {
+    type Target = [u8; 0];
+
+    fn to_bits(&self) -> [u8; 0] {
+        []
+    }
+}
+
+/// readDataByLocalIdentifier: read one data block.
+///
+/// Not a [`Query`]: decoding the sensor block takes an
+/// [`SdsLayout`](crate::SdsLayout), which is only known to the caller.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReadDataByLocalId {
+    /// Local identifier of the block, e.g. [`LID_ALL_SENSORS`].
+    pub lid: u8,
+}
+
+impl Command for ReadDataByLocalId {
+    type Opcode = u8;
+    const OPCODE: u8 = 0x21;
+}
+
+impl ToBits for ReadDataByLocalId {
+    type Target = [u8; 1];
+
+    fn to_bits(&self) -> [u8; 1] {
+        [self.lid]
+    }
+}
+
+/// readDiagnosticTroubleCodesByStatus for all stored codes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReadDtcsByStatus;
+
+impl Command for ReadDtcsByStatus {
+    type Opcode = u8;
+    const OPCODE: u8 = 0x18;
+}
+
+impl ToBits for ReadDtcsByStatus {
+    type Target = [u8; 3];
+
+    /// TUNE: parameters are `[status, groupHigh, groupLow]`. `0x00 FF 00` =
+    /// "all identified DTCs, group all" is a common KWP idiom, but Suzuki
+    /// tools have been captured using plain `0x00 00 00` too. If the ECU
+    /// rejects one form, try the other (`group = 0x0000`).
+    fn to_bits(&self) -> [u8; 3] {
+        [0x00, 0xFF, 0x00]
+    }
+}
+
+impl Query for ReadDtcsByStatus {
+    type Raw = [u8];
+    type Response = DtcList;
+}
+
+/// clearDiagnosticInformation for the full DTC group.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ClearDiagnosticInformation;
+
+impl Command for ClearDiagnosticInformation {
+    type Opcode = u8;
+    const OPCODE: u8 = 0x14;
+}
+
+impl ToBits for ClearDiagnosticInformation {
+    type Target = [u8; 2];
+
+    fn to_bits(&self) -> [u8; 2] {
+        [0xFF, 0x00]
+    }
+}
+
+/// Frames service requests for the standard SDS addresses.
 pub struct Requests {
+    /// Header form of every request except startCommunication.
     pub mode: HeaderMode,
 }
 
@@ -40,68 +126,54 @@ impl Default for Requests {
         Self {
             // TUNE: header form for *data* requests. Captures show
             // StartCommunication using length-in-format and data requests
-            // using an explicit length byte, which is what these builders do.
+            // using an explicit length byte, which is what we do.
             mode: HeaderMode::LengthByte,
         }
     }
 }
 
 impl Requests {
-    fn build<'a>(&self, payload: &[u8], out: &'a mut [u8]) -> Result<&'a [u8], FrameError> {
-        encode(self.mode, ECU_ADDR, TESTER_ADDR, payload, out)
-    }
-
     /// `81 12 F1 81 05` — sent right after the fast-init wake-up pattern.
     /// Always uses length-in-format to match SDS captures exactly.
+    ///
+    /// # Errors
+    ///
+    /// [`FrameError::BufferTooSmall`] if `out` cannot hold the frame.
     pub fn start_communication<'a>(&self, out: &'a mut [u8]) -> Result<&'a [u8], FrameError> {
-        encode(
-            HeaderMode::LengthInFormat,
-            ECU_ADDR,
-            TESTER_ADDR,
-            &[SID_START_COMMUNICATION],
-            out,
-        )
+        frame_command(HeaderMode::LengthInFormat, &StartCommunication, out)
     }
 
-    /// `80 12 F1 02 21 08 AE` — read the full live-data block.
-    pub fn read_all_sensors<'a>(&self, out: &'a mut [u8]) -> Result<&'a [u8], FrameError> {
-        self.build(&[SID_READ_DATA_BY_LOCAL_ID, LID_ALL_SENSORS], out)
-    }
-
-    /// Read an arbitrary local identifier (for LID sweeps during bring-up).
-    pub fn read_local_id<'a>(&self, lid: u8, out: &'a mut [u8]) -> Result<&'a [u8], FrameError> {
-        self.build(&[SID_READ_DATA_BY_LOCAL_ID, lid], out)
-    }
-
-    /// Keep-alive. `response_required = false` sets sub-function 0x02
-    /// (no response), sparing K-Line bandwidth.
+    /// Frame any other service request into `out`, returning the used part.
     ///
-    /// TUNE: some KWP implementations only accept 0x01 (response required).
-    /// If the session drops after ~5 s of pure TesterPresent, switch to
-    /// `response_required = true`.
-    pub fn tester_present<'a>(
-        &self,
-        response_required: bool,
-        out: &'a mut [u8],
-    ) -> Result<&'a [u8], FrameError> {
-        let sub = if response_required { 0x01 } else { 0x02 };
-        self.build(&[SID_TESTER_PRESENT, sub], out)
-    }
-
-    /// readDiagnosticTroubleCodesByStatus.
+    /// # Errors
     ///
-    /// TUNE: parameters are `[status, groupHigh, groupLow]`. `0x00 FF 00` =
-    /// "all identified DTCs, group all" is a common KWP idiom, but Suzuki
-    /// tools have been captured using plain `0x00 00 00` too. If the ECU
-    /// rejects one form, try the other (`group = 0x0000`).
-    pub fn read_dtcs<'a>(&self, out: &'a mut [u8]) -> Result<&'a [u8], FrameError> {
-        self.build(&[SID_READ_DTC_BY_STATUS, 0x00, 0xFF, 0x00], out)
+    /// [`FrameError::TooLong`] if opcode and parameters exceed
+    /// [`MAX_PAYLOAD`], [`FrameError::BufferTooSmall`] if `out` cannot hold
+    /// the frame.
+    pub fn encode<'a, C>(&self, command: &C, out: &'a mut [u8]) -> Result<&'a [u8], FrameError>
+    where
+        C: Command<Opcode = u8> + Parameters,
+    {
+        frame_command(self.mode, command, out)
     }
+}
 
-    /// clearDiagnosticInformation for the full DTC group.
-    pub fn clear_dtcs<'a>(&self, out: &'a mut [u8]) -> Result<&'a [u8], FrameError> {
-        self.build(&[SID_CLEAR_DIAG_INFORMATION, 0xFF, 0x00], out)
-    }
+/// Frame `command` as opcode plus parameters, addressed to the ECU.
+fn frame_command<'a, C>(
+    mode: HeaderMode,
+    command: &C,
+    out: &'a mut [u8],
+) -> Result<&'a [u8], FrameError>
+where
+    C: Command<Opcode = u8> + Parameters,
+{
+    let mut payload = [0u8; MAX_PAYLOAD];
+    payload[0] = C::OPCODE;
+    let len = command
+        .encode(&mut payload[1..])
+        .map_err(|_| FrameError::TooLong)?;
+
+    encode(mode, ECU_ADDR, TESTER_ADDR, &payload[..=len], out)
 }
 
 /// Convenience: fixed-size buffer sized for any request this module builds.
@@ -126,18 +198,25 @@ mod tests {
         let r = Requests::default();
         let mut buf: RequestBuf = [0; MAX_FRAME];
         assert_eq!(
-            r.read_all_sensors(&mut buf).unwrap(),
+            r.encode(
+                &ReadDataByLocalId {
+                    lid: LID_ALL_SENSORS
+                },
+                &mut buf
+            )
+            .unwrap(),
             &[0x80, 0x12, 0xF1, 0x02, 0x21, 0x08, 0xAE]
         );
     }
 
+    /// Parameters follow the service ID in order.
     #[test]
-    fn tester_present_subfunctions() {
+    fn dtc_requests_carry_their_parameters() {
         let r = Requests::default();
         let mut buf: RequestBuf = [0; MAX_FRAME];
-        let f = r.tester_present(false, &mut buf).unwrap();
-        assert_eq!(&f[4..6], &[0x3E, 0x02]);
-        let f = r.tester_present(true, &mut buf).unwrap();
-        assert_eq!(&f[4..6], &[0x3E, 0x01]);
+        let f = r.encode(&ReadDtcsByStatus, &mut buf).unwrap();
+        assert_eq!(&f[3..8], &[0x04, 0x18, 0x00, 0xFF, 0x00]);
+        let f = r.encode(&ClearDiagnosticInformation, &mut buf).unwrap();
+        assert_eq!(&f[3..7], &[0x03, 0x14, 0xFF, 0x00]);
     }
 }
