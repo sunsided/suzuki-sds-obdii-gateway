@@ -1,8 +1,9 @@
 # Hardware — design rationale
 
 Authoritative wiring/netlist/BOM: [`hardware/README.md`](../hardware/README.md),
-the KiCad project [`hardware/kicad/`](../hardware/kicad/) and
-[`hardware/BOM.csv`](../hardware/BOM.csv).
+the KiCad project [`hardware/kicad/`](../hardware/kicad/),
+[`hardware/BOM.csv`](../hardware/BOM.csv) and
+[`hardware/placement.csv`](../hardware/placement.csv).
 This file records the *why*.
 
 ## Key decisions
@@ -24,7 +25,7 @@ This file records the *why*.
   discrete buck IC because: no inductor/feedback layout to get wrong on a
   blind design, trivially hand-solderable, and unambiguous pinout
   (IN/GND/OUT printed on the part).
-* **Protection** — polyfuse → SS34 reverse diode → SMBJ20A TVS → bulk C.
+* **Protection** — polyfuse → B340A reverse diode → SMBJ20A TVS → bulk C.
   Motorcycle electrics see load dump and cranking sag; the TVS stands
   off 20 V, above normal charging voltage (~14.5 V), and clamps at 32.4 V max,
   below what the 36 V-rated buck and an
