@@ -1,8 +1,9 @@
 # Hardware — design rationale
 
 Authoritative wiring/netlist/BOM: [`hardware/README.md`](../hardware/README.md),
-the KiCad project [`hardware/kicad/`](../hardware/kicad/) and
-[`hardware/BOM.csv`](../hardware/BOM.csv).
+the KiCad project [`hardware/kicad/`](../hardware/kicad/),
+[`hardware/BOM.csv`](../hardware/BOM.csv) and
+[`hardware/placement.csv`](../hardware/placement.csv).
 This file records the *why*.
 
 ## Key decisions
